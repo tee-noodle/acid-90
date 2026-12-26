@@ -15,6 +15,16 @@ A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orc
 
 No hardware? It also runs in the VCC emulator: load the FD502 and Orchestra-90 modules in the Multi-Pak, leave the switch on the FD502, and set 512K.
 
+## Tested on
+
+| Machine | Notes |
+|---|---|
+| Real CoCo 3 | 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
+| CoCo-FPGA by Cédric Beaudoin | Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
+| VCC emulator | Version 2.1.9.3, with the FD502 and Orchestra-90 modules |
+
+Running it on something else? Open an issue and tell us how it went.
+
 ## Start it
 
 1. Set the Multi-Pak switch to the slot of the disk or SDC, not the Orchestra-90.
