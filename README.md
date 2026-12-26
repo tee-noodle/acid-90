@@ -4,7 +4,7 @@ A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orc
 
 ![Acid-90 playing](screenshots/in-action.png)
 
-**[Download the disk: ACID90.DSK](disk/ACID90.DSK)** (version 1.0)
+**[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/releases/latest/download/ACID90.DSK)** (version 1.0, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
 
 ## You need
 
