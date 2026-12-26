@@ -4,7 +4,9 @@ A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orc
 
 ![Acid-90 playing](screenshots/in-action.png)
 
-**[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/releases/latest/download/ACID90.DSK)** (version 1.0, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
+**[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/ACID90.DSK)** (version 1.0.1, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
+
+**Have version 1.0?** Please get 1.0.1. Version 1.0 crashed on a real CoCo 3 with a Multi-Pak and an Orchestra-90, right after the smiley question.
 
 ## You need
 
@@ -19,9 +21,9 @@ No hardware? It also runs in the VCC emulator: load the FD502 and Orchestra-90 m
 
 | Machine | Notes |
 |---|---|
-| Real CoCo 3 | 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
-| CoCo-FPGA (Cédric Beaudoin's device) | Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
-| VCC emulator | Version 2.1.9.3, with the FD502 and Orchestra-90 modules |
+| Real CoCo 3 | Version 1.0.1. 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
+| CoCo-FPGA (Cédric Beaudoin's device) | Version 1.0. Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
+| VCC emulator | Version 1.0, in VCC 2.1.9.3 with the FD502 and Orchestra-90 modules |
 
 Running it on something else? Open an issue and tell us how it went.
 
