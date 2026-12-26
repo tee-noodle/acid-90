@@ -20,7 +20,7 @@ No hardware? It also runs in the VCC emulator: load the FD502 and Orchestra-90 m
 | Machine | Notes |
 |---|---|
 | Real CoCo 3 | 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
-| CoCo-FPGA by Cédric Beaudoin | Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
+| CoCo-FPGA (Cédric Beaudoin's device) | Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
 | VCC emulator | Version 2.1.9.3, with the FD502 and Orchestra-90 modules |
 
 Running it on something else? Open an issue and tell us how it went.
