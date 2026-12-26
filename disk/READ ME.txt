@@ -13,10 +13,10 @@ YOU NEED
 
 
 WHERE IT RUNS
+- VCC emulator: version 1.0.
+- CoCo-FPGA: version 1.0.
 - A real CoCo 3 with a 2-slot mini Multi-Pak, CoCo SDC and Orchestra-90:
   version 1.0.1. Version 1.0 crashes there after the smiley question.
-- CoCo-FPGA: version 1.0.
-- VCC emulator: version 1.0.
 
 
 TO START
