@@ -1,0 +1,64 @@
+ACID-90 VERSION 1.0
+by Tee Noodle, using Claude Opus 5.6
+
+A small acid groovebox for the Tandy Color Computer 3, inspired by ReBirth:
+two acid synths, 808-style drums, 32 patterns, and a mixer, in stereo.
+
+
+YOU NEED
+- A CoCo 3 with 512K. The normal 6809 is fine.
+- An Orchestra-90 for the sound. Without one everything works, but silently.
+- A disk drive or CoCo SDC, in a Multi-Pak together with the Orchestra-90.
+- An RGB monitor, a composite monitor or a TV.
+
+
+TO START
+1. Set the Multi-Pak switch to the slot of the disk or SDC, not the Orchestra-90.
+2. Type RUN"ACID90"
+3. Press the number of the smiley that is yellow. That sets the colours.
+4. Wait for the download and the cooking, then press SPACE.
+
+In the VCC emulator: Multi-Pak with the FD502 and Orchestra-90 modules, switch on
+the FD502, 512K.
+
+
+THE KEYS (press ? in the program for this list)
+SPACE      Play, stop
+< >        Slower, faster (no SHIFT needed)
+G H J K    Bass, acid, drums, mixer
+1 to 8     Play that pattern from the next bar. Twice: right now
+CTRL 1-8   The same, only for the track on screen
+F1 F2      Bank A to D
+V, 1-8     Copy what plays to that pattern
+M          Mute          C          Colours
+
+Bass and acid
+ARROWS     Move, set the note         ENTER      Note on, off
+O A S      Octave, accent, slide      Z X N      Wave, range, wobble
+Q W        Cutoff                     E R        Resonance
+T Y        Envelope                   U I        Decay
+D F        Accent amount
+
+Drums:     arrows and ENTER
+Mixer:     left and right pick a track, up and down its volume,
+           ENTER its side: left, centre, right
+
+
+SONGS
+CTRL S, then 1 to 4, saves everything. L, then 1 to 4, loads.
+If the slot has a song already it says REPLACE? Press the number again to
+replace it, or any other key to keep it. Loading replaces what you have now.
+Songs are on the program disk, so keep a copy of the disk.
+
+
+IF SOMETHING IS WRONG
+- CRC ERROR or DISK ERROR while loading: it tries again by itself. If it keeps
+  happening, clean and reseat the disk controller, the SDC and its card.
+  BREAK stops it.
+- "Not found, maybe silent": the program looks for the Orchestra-90's own ROM.
+  A copy without that ROM can still make sound, so just carry on.
+- No sound: check the audio cables from the Orchestra-90.
+- Wrong colours: start again and pick the other smiley.
+
+
+GREETZ TO HardcoreGunther and Gog
