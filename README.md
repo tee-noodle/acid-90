@@ -2,7 +2,9 @@
 
 A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orchestra-90 cartridge. Inspired by ReBirth. By Tee Noodle, using Claude Opus 5.6.
 
-![Acid-90 playing](screenshots/in-action.png)
+[![Watch the Acid-90 demo on YouTube](screenshots/video.png)](https://www.youtube.com/watch?v=6py0u7U4nY0)
+
+**[Watch the demo on YouTube](https://www.youtube.com/watch?v=6py0u7U4nY0)** (55 seconds, recorded in a simulator running the real program)
 
 **[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/ACID90.DSK)** (version 1.0.1, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
 
@@ -89,6 +91,6 @@ Found a bug or have an idea? Open an issue, and say which machine or emulator yo
 | ![Mixer](screenshots/mixer.png) | ![Blue colour scheme](screenshots/bass-blue.png) |
 | ![Bass](screenshots/bass.png) | ![System check](screenshots/system-check.png) |
 | ![Loading](screenshots/loading.png) | ![Help](screenshots/help.png) |
-| ![Credits](screenshots/credits.png) | |
+| ![Credits](screenshots/credits.png) | ![Acid-90 playing](screenshots/in-action.png) |
 
 Greetz to HardcoreGunther and Gog.
