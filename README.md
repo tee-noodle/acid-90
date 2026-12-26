@@ -2,6 +2,10 @@
 
 A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orchestra-90 cartridge. Inspired by ReBirth. By Tee Noodle, using Claude Opus 5.6.
 
+## [▶ Play it now in your browser](https://tee-noodle.github.io/acid-90/play/)
+
+No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
+
 [![Watch the Acid-90 demo on YouTube](screenshots/video.png)](https://www.youtube.com/watch?v=6py0u7U4nY0)
 
 **[Watch the demo on YouTube](https://www.youtube.com/watch?v=6py0u7U4nY0)** (55 seconds, recorded in a simulator running the real program)
@@ -17,7 +21,7 @@ A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orc
 - A disk drive or CoCo SDC, in a Multi-Pak together with the Orchestra-90.
 - An RGB monitor, a composite monitor or a TV.
 
-No hardware? It also runs in the VCC emulator: load the FD502 and Orchestra-90 modules in the Multi-Pak, leave the switch on the FD502, and set 512K.
+No hardware? [Play it in your browser](https://tee-noodle.github.io/acid-90/play/). It also runs in the VCC emulator: load the FD502 and Orchestra-90 modules in the Multi-Pak, leave the switch on the FD502, and set 512K.
 
 ## Tested on
 
