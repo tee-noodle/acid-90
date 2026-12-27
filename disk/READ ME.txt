@@ -1,4 +1,4 @@
-ACID-90 VERSION 1.0.1
+ACID-90 VERSION 1.1
 by Tee Noodle, using Claude Opus 5.6
 
 A small acid groovebox for the Tandy Color Computer 3, inspired by ReBirth:
@@ -13,10 +13,10 @@ YOU NEED
 
 
 WHERE IT RUNS
-- VCC emulator: version 1.0.
+- VCC emulator: version 1.1.
 - CoCo-FPGA: version 1.0.
 - A real CoCo 3 with a 2-slot mini Multi-Pak, CoCo SDC and Orchestra-90:
-  version 1.0.1. Version 1.0 crashes there after the smiley question.
+  version 1.1. Version 1.0 crashes there after the smiley question.
 
 
 TO START
@@ -26,7 +26,8 @@ TO START
 4. Wait for the download and the cooking, then press SPACE.
 
 In the VCC emulator: Multi-Pak with the FD502 and Orchestra-90 modules, switch on
-the FD502, 512K.
+the FD502, 512K. If the system check does not find the Orchestra-90 but you hear
+sound, all is well: VCC did not find its ORCH90.ROM file this time.
 
 
 THE KEYS (press ? in the program for this list)
@@ -51,10 +52,33 @@ Mixer:     left and right pick a track, up and down its volume,
            ENTER its side: left, centre, right
 
 
+JAMS
+CTRL R records what you play from the next bar on: every change of pattern, for
+all tracks or one, and every mute. If the music is stopped it starts it. CTRL R
+again, or SPACE, ends it on the nearest whole bar. If there is a jam already it
+says NEW JAM? Press CTRL R again to replace it.
+P plays the jam from the top and stops at the end. You can play along.
+A jam knows which pattern plays when, not what is in it: if you change a
+pattern later, the jam plays the changed one. Sounds, volumes and tempo are not
+recorded.
+
+
+CLEAR THE NOTES
+CTRL C or the CLEAR key asks CLR ALL? for all 32 patterns and the jam. The same
+key again: only this bank. ENTER does it, any other key does not. Sounds, mixer
+and tempo stay. It can not be undone, but a saved song stays on the disk until
+you save over it.
+
+
 SONGS
-CTRL S, then 1 to 4, saves everything. L, then 1 to 4, loads.
+The program starts with some patterns of its own, A1 to A4. Song 1 has the same
+ones, so L 1 brings them back, until you save something else there.
+CTRL S, then 1 to 4, saves everything, the jam too. L, then 1 to 4, loads.
 If the slot has a song already it says REPLACE? Press the number again to
 replace it, or any other key to keep it. Loading replaces what you have now.
+The bottom line shows which song you last loaded or saved.
+Loading an empty slot asks BLANK 1? (or 2, 3, 4). Press the number again for a
+song without notes there, or any other key to keep what you have.
 Songs are on the program disk, so keep a copy of the disk.
 
 
