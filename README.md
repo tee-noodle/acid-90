@@ -44,6 +44,8 @@ Your songs and changes stay in your browser. Save a disk to keep them safe.
 
 Got a few songs? The Player tab makes a disk that plays them one after another with their jams, over pictures that move with the music. Give it to your friends. Start it with `RUN"PLAYER"`.
 
+**[Download a ready-made one: NOODLEPL.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/NOODLEPL.DSK)**. It plays one song, a 2 minute jam, over four pictures. Made in the Studio, and like Acid-90 it needs a CoCo 3 with 512K and an Orchestra-90. Type `RUN"PLAYER"` and watch.
+
 ![The player disk](screenshots/player.png)
 
 - Three sets of pictures: The trip, Night shift and L33T.
