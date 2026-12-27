@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Acid-90 Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Make your own version of Acid-90 for the Tandy Color Computer 3: your drums, your colours, your disk.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&amp;display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f4f4ec;--dim:#b5b5aa;--acid:#ffe92e;--panel:#1b1b1f;--key:#2a2a30;--key2:#34343a;--blue:#00aaff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#0b0b0d;color:var(--ink);font:500 16px/1.4 "Chakra Petch","Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:6px;background:var(--key2);min-height:44px;padding:4px 14px;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:700}h2{font-size:17px;font-weight:700}h3{font-size:15px;color:var(--acid)}a{color:var(--acid)}
+.yes{background:var(--acid);color:#0b0b0d;font-weight:700}.small{font-size:14px;color:var(--dim)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 24px;background:var(--acid);color:#0b0b0d}
+header svg{flex:none}header label{font-weight:600}.name{display:flex;align-items:center;gap:10px;flex:1 1 280px}
+#name{height:44px;width:100%;max-width:300px;padding:0 12px;border:2px solid #0b0b0d;border-radius:6px;background:#fff8b8;color:#0b0b0d;font-weight:600;text-transform:uppercase}#name::placeholder{text-transform:none;color:#6a6330}
+#opendsk,#toplayer{background:none;border:2px solid #0b0b0d;color:#0b0b0d;min-height:48px}#save{background:#0b0b0d;color:var(--acid);font-size:19px;min-height:48px;padding:4px 24px}header button:focus-visible,#name:focus-visible{outline-color:#0b0b0d}
+main{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px;padding:24px;max-width:1500px;margin:auto}
+#machine{flex:999 1 560px;display:grid;gap:12px}#tools{flex:1 1 400px;background:var(--panel);border-radius:10px;overflow:hidden}
+#set{position:relative;background:#000;padding:3.5% 4%;border-radius:10px;border:1px solid var(--key2)}canvas{display:block;width:100%;aspect-ratio:5/3;image-rendering:pixelated;background:#000}
+#go{position:absolute;inset:0;width:100%;border-radius:inherit;background:#0b0b0d;display:grid;place-content:center;justify-items:center;gap:12px}#go b{font-size:clamp(22px,4vw,34px);line-height:1.1}#go svg{width:clamp(80px,16vw,150px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row label{display:flex;gap:8px;align-items:center}
+#msg{min-height:24px;color:var(--acid)}
+.k{background:var(--key);touch-action:none;user-select:none;-webkit-user-select:none;min-width:44px;padding:4px 12px}.k:active,.k.on{background:var(--acid);color:#111}
+details{background:var(--panel);border-radius:10px;padding:0 16px}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}summary::before{content:"+";color:var(--acid);width:20px}details[open] summary::before{content:"-"}
+#keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 24px;padding-bottom:16px}.r{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}.p{display:flex;gap:4px;align-items:center}.p span{color:var(--dim);font-size:14px;margin-left:4px}
+[role=tablist]{display:grid;grid-template-columns:repeat(5,auto)}[role=tab]{padding:4px 2px;border-radius:0;min-height:52px;font-weight:700}[role=tab][aria-selected=true]{background:var(--panel);color:var(--acid)}
+[role=tabpanel]{padding:20px;display:grid;gap:14px}
+.meter{height:14px;background:#3a3a41;border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}.between{display:flex;justify-content:space-between;gap:12px}
+.drum{border-radius:8px;padding:4px 0}.drum.open{background:var(--key);padding:8px 10px;margin:0 -10px}.head{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:10px;align-items:center}
+.hear{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;background:var(--key)}.open .hear{background:var(--key2)}.hear svg{flex:none}.hear.hit{background:var(--acid);color:#111}
+.info{background:none;padding:4px 0;text-align:left;display:grid;gap:5px;font-weight:500;font-size:14px;color:var(--dim)}.info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.info i{display:block;height:6px;border-radius:2px;background:var(--blue)}.mine .info{color:var(--acid)}.mine .info i{background:var(--acid)}
+.more{display:grid;gap:4px;padding:10px 0 4px}.more label{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:10px;align-items:center}.more output{text-align:right}
+input[type=range]{accent-color:var(--acid);width:100%;height:40px;margin:0}.row input[type=range]{width:120px}
+#drop{border:2px dashed #6b6b74;border-radius:8px;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center}#drop.over{border-color:var(--acid);background:var(--key)}
+.grid{display:grid;gap:8px}.g2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.look{display:grid;gap:6px;text-align:left;background:var(--key);border:3px solid var(--key);border-radius:8px;padding:6px 8px;font-size:14px;min-height:62px;white-space:nowrap}.look[aria-pressed=true],.part[aria-pressed=true]{border-color:var(--acid)}.look span:last-child{display:flex;border-radius:3px;overflow:hidden}.look i{flex:1;height:18px}
+.part{display:flex;align-items:center;gap:8px;background:var(--key);border:3px solid var(--key);padding:0 6px;font-size:14px;text-align:left;line-height:1.1}.part i{flex:none;width:24px;height:24px;border-radius:3px;border:1px solid #85858f}
+#sixty{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#sixty button{min-height:32px;padding:0;border-radius:3px;border:1px solid #55555c}#sixty button[aria-pressed=true]{outline:3px solid #fff;outline-offset:1px}
+.box{border:2px dashed #6b6b74;border-radius:8px;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.slots button{display:grid;padding:6px;border:3px solid var(--key);background:var(--key);line-height:1.2}.slots button[aria-pressed=true]{border-color:var(--acid)}.slots span{font-size:14px;color:var(--dim);font-weight:500}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acid)}
+#scope{aspect-ratio:36/13;border-radius:8px;image-rendering:auto}.two{grid-template-columns:1fr 1fr}.slide{display:grid;grid-template-columns:48px minmax(0,1fr) 28px;gap:12px;align-items:center;font-weight:700}.slide output{text-align:right}.slide+p{margin-top:-14px}
+.packs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pack{display:grid;gap:6px;text-align:left;background:var(--key);border:3px solid var(--key);padding:6px}.pack[aria-pressed=true]{border-color:var(--acid)}.pack canvas{aspect-ratio:32/15;border-radius:3px}
+#plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}#plist:empty{display:none}#plist li{background:var(--key);border-radius:8px;padding:8px;display:grid;gap:4px}.line{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto auto;gap:4px;align-items:center}.line button{min-width:40px;padding:4px}.line button:disabled{opacity:.35;cursor:default}
+#plist input,#ptext{background:#0b0b0d;border:1px solid #6b6b74;border-radius:6px;min-height:44px;width:100%;padding:4px 10px;text-transform:uppercase}#ptext{font:inherit;color:inherit;min-height:104px;padding:8px 10px;resize:vertical}#ptext:focus-visible{outline:3px solid #fff}.line+div{padding-left:28px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.four{grid-template-columns:1fr 1fr}#mypics{background:#141417;border-radius:8px;padding:12px;gap:12px}#mypics h3{margin-top:4px}#mypics .row button{background:var(--key);border:3px solid var(--key);padding:0 10px;font-size:15px}#mypics .row button[aria-pressed=true]{border-color:var(--acid)}#mypics .row button.yes{background:var(--acid);border-color:var(--acid)}#mypics button:disabled{opacity:.4;cursor:default}#mypics .look{min-height:44px;padding:4px}#mypics .slide{grid-template-columns:72px minmax(0,1fr) 28px}.g4{grid-template-columns:repeat(4,1fr)}
+.meter.full i{background:#ff5a4a}#psave{min-height:52px;font-size:18px}#psave:disabled{opacity:.4;cursor:default}
+#tells ul{margin:4px 0 14px;padding-left:20px;display:grid;gap:4px}#song h2{overflow-wrap:anywhere}#into{min-height:52px;font-size:18px}
+#jam{margin:0 auto 24px;max-width:1452px;width:calc(100% - 48px);background:var(--panel);border-radius:10px;padding:18px 20px;display:grid;gap:14px}.gap{flex:1 1 10px}
+#lanes{overflow-x:auto;overscroll-behavior-x:contain;position:relative;outline-offset:-3px}#lanes:focus-visible{outline:3px solid #fff}#strip{position:relative;height:178px;touch-action:pan-x;user-select:none;-webkit-user-select:none;cursor:pointer}
+#strip>*{position:absolute;overflow:hidden;pointer-events:none}.lane{left:0;height:44px;background:#0b0b0d;width:100%}.clip{height:44px;border-right:2px solid var(--panel);padding:2px 5px;font-size:13px;font-weight:700;pointer-events:none}.bar{top:0;height:26px;font-size:14px;color:var(--dim);border-left:1px solid #55555c;padding-left:4px;pointer-events:none}
+#pickbox{border:3px solid #fff;border-radius:3px;pointer-events:none}#head{top:0;bottom:0;height:178px;width:3px;background:#fff;pointer-events:none}
+#labels{display:grid;grid-template-rows:26px 44px 44px 44px;gap:6px;width:64px;font-weight:700;font-size:15px;align-items:center}#board{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.tools .row{gap:4px}.tools button:not(.yes){padding:4px 12px;background:var(--key)}.tools .row>span{margin-right:6px;font-size:14px;color:var(--dim)}.tools button.num[aria-pressed=true],#jamsongs button[aria-pressed=true]{background:var(--acid);color:#0b0b0d}.tools button:disabled,#jam button:disabled{opacity:.4;cursor:default}#jam .num{min-width:44px}
+footer{padding:0 24px 24px;max-width:1500px;margin:auto;display:grid;gap:6px;color:var(--dim);font-size:15px}footer p{max-width:80ch}
+@media(min-width:1050px){[role=tabpanel]{max-height:700px;overflow-y:auto}}
+@media(max-width:520px){main,header{padding:12px}#jam{width:calc(100% - 24px);padding:14px 12px}footer{padding:0 12px 20px}.head{grid-template-columns:122px minmax(0,1fr) auto;gap:8px}.hear{padding:4px 8px}.head>button{padding:4px 10px}header .row button{padding:4px 11px;font-size:16px}}
+</style></head><body>
+<header><svg width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0b0b0d"/><g fill="#ffe92e"><ellipse cx="36" cy="38" rx="6" ry="12"/><ellipse cx="64" cy="38" rx="6" ry="12"/></g><path d="M22 58a29 29 0 0 0 56 0" fill="none" stroke="#ffe92e" stroke-width="7" stroke-linecap="round"/></svg>
+<h1>Acid-90 Studio</h1><div class="name"><label for="name">Edition</label><input id="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Give yours a name"></div><div class="row"><button id="opendsk">Open DSK</button><button id="toplayer">Save player</button><button id="save">Save DSK</button></div></header>
+<main>
+<section id="machine" aria-label="Acid-90">
+<div id="set"><canvas id="c" width="640" height="192" role="img" aria-label="The Acid-90 screen"></canvas>
+<button id="go"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffe92e"/><ellipse cx="36" cy="38" rx="5.5" ry="11"/><ellipse cx="64" cy="38" rx="5.5" ry="11"/><path d="M22 58a29 29 0 0 0 56 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg><b>Click to start</b><span>Sound on. It takes about 15 seconds to load.</span></button></div>
+<div class="row"><button class="k" data-k="SPACE">Play, stop</button><button class="k" data-k="G">Bass</button><button class="k" data-k="H">Acid</button><button class="k" data-k="J">Drums</button><button class="k" data-k="K">Mixer</button><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label></div>
+<p id="msg" role="status"></p>
+<details><summary>All the keys, also as buttons</summary><div id="keys"></div></details>
+</section>
+<section id="tools" aria-label="Your changes">
+<div role="tablist"><button role="tab" id="t-drums" aria-controls="drums" aria-selected="true">Drums</button><button role="tab" id="t-colours" aria-controls="colours" aria-selected="false" tabindex="-1">Colours</button><button role="tab" id="t-rebirth" aria-controls="rebirth" aria-selected="false" tabindex="-1">ReBirth</button><button role="tab" id="t-waves" aria-controls="waves" aria-selected="false" tabindex="-1">Waves</button><button role="tab" id="t-player" aria-controls="player" aria-selected="false" tabindex="-1">Player</button></div>
+<div role="tabpanel" id="drums" aria-labelledby="t-drums"><div class="grid"><div class="between"><h2>Space for drums</h2><span id="space"></span></div><div class="meter"><i id="used"></i></div></div>
+<div id="list"></div>
+<div id="drop"><span>Drop sound files here. Names like kick.wav or 1-kick.wav go to the right drum by themselves.</span><div class="row"><button id="kit">Choose files</button><button id="alldrums">All original drums</button></div></div></div>
+<div role="tabpanel" id="colours" aria-labelledby="t-colours" hidden><h2>The four looks on the disk</h2><div class="grid g2" id="looks"></div><h2 id="fill"></h2><div class="grid g3" id="ready"></div><h2>Or change one colour</h2><div class="grid g3" id="parts"></div>
+<div id="pick" class="grid" hidden><h3 id="which"></h3><div id="sixty"></div></div><p id="warn" class="small" role="status"></p></div>
+<div role="tabpanel" id="rebirth" aria-labelledby="t-rebirth" hidden><h2>Bring in an old ReBirth song</h2><p>Drop a .rbs file here. You get its notes, its beat and its arrangement as patterns and a jam, ready to change on the CoCo. It is a starting point, not a copy of how it sounded.</p>
+<div class="box"><button id="rbs">Choose a ReBirth song</button><span class="small">Songs from ReBirth 2. Lost yours? There are thousands in <a href="https://github.com/pingw33n/rb-songs" target="_blank" rel="noopener">this collection</a>. They belong to the people who made them, so have fun with them, and ask before you share your version.</span></div>
+<div id="song" class="grid" hidden><div><h2 id="title"></h2><p id="about" class="small"></p></div>
+<label class="check"><input type="checkbox" id="own" checked><span>Make a drum kit for this song<br><span class="small">Its eight busiest sounds, 808 and 909, made new for the CoCo. They replace the eight drums for every song on the disk.</span></span></label>
+<h3 id="where">Where does it go?</h3><div class="slots" id="slots" role="group" aria-labelledby="where"></div><button id="into" class="yes"></button><div id="tells"></div></div></div>
+<div role="tabpanel" id="waves" aria-labelledby="t-waves" hidden><h2>Your own tones for BASS and ACID</h2><div class="slots two" id="which2" role="group" aria-label="Which wave"></div>
+<canvas id="scope" width="720" height="260" role="img" aria-label="The shape of the wave"></canvas>
+<label class="slide"><span>Bite</span><input id="bite" type="range" min="0" max="10" value="0"><output id="bite1"></output></label><p class="small">Sharper and brighter.</p>
+<label class="slide"><span>Fold</span><input id="fold" type="range" min="0" max="10" value="0"><output id="fold1"></output></label><p class="small">Bends the wave back over itself: dirty and metallic.</p>
+<p id="inuse" class="small" role="status"></p><div class="row"><button id="try" class="yes">Hear it</button><button id="plain">Back to the original</button></div><p id="wavetip" class="small"></p></div>
+<div role="tabpanel" id="player" aria-labelledby="t-player" hidden><h2>A disk that only plays</h2><p>Your songs with their jams, one after another, over pictures that move with the music. Made for showing off, and for giving away.</p>
+<h2>Pictures</h2><div class="grid packs" id="packs"></div>
+<div id="mypics" class="grid" hidden><h3>Your four pictures</h3><div class="grid four" id="four"></div>
+<div class="row"><button id="pic" class="yes">Choose an image</button><span class="small">or drop one here. Then pick what it does:</span></div><div id="does" class="grid" hidden><div class="row" id="styles" role="group" aria-label="What it does"></div><label class="slide"><span id="much0"></span><input id="much" type="range" min="0" max="10"><output id="much1"></output></label></div><p id="pictip" class="small" role="status"></p>
+<h3>Or one of ours in this place</h3><div class="row" id="ourpics"></div>
+<h3>Colours</h3><div class="row" id="moods" role="group" aria-label="Still colours"></div><div class="grid g4" id="ramps"></div><p class="small">Each song starts with the next set, and key C goes through them.</p><label class="slide"><span>Speed</span><input id="pspeed" type="range" min="1" max="10"><output id="pspeed1"></output></label></div>
+<h2>Songs, in this order</h2><ol id="plist"></ol><p id="pnone" class="small">No songs yet. Add the ones you saved in the Studio, or the songs of another Acid-90 disk.</p>
+<div class="row" id="padd" role="group" aria-label="Add a song"></div>
+<h2 id="ptitle">Text that scrolls by</h2><textarea id="ptext" aria-labelledby="ptitle" spellcheck="false"></textarea><div class="row between"><span class="small">A $ turns into the title of the song.</span><button id="pback">Original text</button></div>
+<div class="grid"><div class="between"><h2>Space for songs</h2><span id="pspace"></span></div><div class="meter" id="pmeter"><i></i></div></div>
+<button id="psave" class="yes">Save player disk</button><p class="small">Every song plays with the drums and waves you have in the Studio now. The pictures have colours of their own.</p></div>
+</section></main>
+<section id="jam" aria-labelledby="jamtitle"><div class="row"><h2 id="jamtitle" style="font-size:22px">Jam</h2><span id="jaminfo" class="small"></span><span class="gap"></span><div class="row" id="jamsongs" role="group" aria-label="Load a song"></div></div>
+<div id="jamnone" class="row"><span id="jamwhy"></span><button id="jamnew" hidden>Start with 8 bars here</button></div>
+<div id="jambody" class="grid" style="gap:14px" hidden><div id="board"><div id="labels" aria-hidden="true"><span>Bar</span><span>Bass</span><span>Acid</span><span>Drums</span></div><div id="lanes" tabindex="0" role="application" aria-label="The bars of the jam. Arrows choose, SHIFT and arrows choose more, DELETE takes bars out."><div id="strip"></div></div></div>
+<div class="tools"><strong id="picked" aria-live="polite"></strong><div class="row"><button id="less" class="num" aria-label="One bar less">-</button><button id="longer" class="num" aria-label="One bar more">+</button></div><div class="row"><button id="here">Play from here</button></div><div class="row" id="mutes"></div><span class="gap"></span><div class="row"><button id="undo">Undo</button><button id="redo">Redo</button></div></div>
+<div class="tools"><div class="row" id="banks"><span>Pattern</span></div><div class="row"><span>Whole bars</span><button id="again">Repeat</button><button id="cut">Remove</button><button id="copy">Copy</button><button id="paste" disabled>Paste after</button></div><span class="gap"></span><button id="keepjam" class="yes" hidden></button></div>
+<p class="small">Click a bar, drag for more, double-click for the whole block. Click the bar numbers for all tracks. You hear every change right away.</p></div></section>
+<footer><p id="onit"></p><p>On a keyboard, hold SHIFT where the program says CTRL. SHIFT and S, then 1 to 4, saves what you play as a song. Songs and changes stay in this browser, and Save DSK puts them all on the disk.</p>
+<p>The disk runs on a real Color Computer 3 with 512K and an Orchestra-90. Use sounds you made yourself, or that you may share. <a href="../play/">Simple player</a> · <a href="https://github.com/tee-noodle/acid-90">Project page</a></p></footer>
+<input type="file" id="dskfile" accept=".dsk" hidden>
+<input type="file" id="picfile" accept="image/*" multiple hidden>
+<input type="file" id="pfile" accept=".dsk" hidden>
+<input type="file" id="rbsfile" accept=".rbs" hidden>
+<input type="file" id="file" accept="audio/*,.wav,.aif,.aiff,.flac" multiple hidden>
+<script src="disk.js"></script>
+<script src="rebirth.js"></script>
+<script src="jam.js"></script>
+<script src="waves.js"></script>
+<script src="player-data.js"></script>
+<script src="player.js"></script>
+<script src="own.js"></script>
+<script src="engine.js"></script>
+<script>{
+const $ = id => document.getElementById(id), el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); for (const k in o.aria || {}) e.setAttribute('aria-' + k, o.aria[k]); e.append(...kids); return e; };
+const FONT = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDw8GBgAGAA2NgAAAAAAADY2fzZ/NjYADD4DHjAfDAAAYzMYDGZjABw2HG47M24ABgYDAAAAAAAYDAYGBgwYAAYMGBgYDAYAAGY8/zxmAAAADAw/DAwAAAAAAAAADAwGAAAAPwAAAAAAAAAAAAwMAGAwGAwGAwEAPmNze29nPgAMDgwMDAw/AB4zMBwGMz8AHjMwHDAzHgA4PDYzfzB4AD8DHzAwMx4AHAYDHzMzHgA/MzAYDAwMAB4zMx4zMx4AHjMzPjAYDgAADAwAAAwMAAAMDAAADAwGGAwGAwYMGAAAAD8AAD8AAAYMGDAYDAYAHjMwGAwADAA+Y3t7ewMeAAweMzM/MzMAP2ZmPmZmPwA8ZgMDA2Y8AB82ZmZmNh8Af0YWHhZGfwB/RhYeFgYPADxmAwNzZnwAMzMzPzMzMwAeDAwMDAweAHgwMDAzMx4AZ2Y2HjZmZwAPBgYGRmZ/AGN3f39rY2MAY2dve3NjYwAcNmNjYzYcAD9mZj4GBg8AHjMzMzseOAA/ZmY+NmZnAB4zBw44Mx4APy0MDAwMHgAzMzMzMzM/ADMzMzMzHgwAY2Nja393YwBjYzYcHDZjADMzMx4MDB4Af2MxGExmfwAeBgYGBgYeAAMGDBgwYEAAHhgYGBgYHgAIHDZjAAAAAAAAAAAAAAD/DAwYAAAAAAAAAB4wPjNuAAcGBj5mZjsAAAAeMwMzHgA4MDA+MzNuAAAAHjM/Ax4AHDYGDwYGDwAAAG4zMz4wHwcGNm5mZmcADAAODAwMHgAwADAwMDMzHgcGZjYeNmcADgwMDAwMHgAAADN/f2tjAAAAHzMzMzMAAAAeMzMzHgAAADtmZj4GDwAAbjMzPjB4AAA7bmYGDwAAAD4DHjAfAAgMPgwMLBgAAAAzMzMzbgAAADMzMx4MAAAAY2t/fzYAAABjNhw2YwAAADMzMz4wHwAAPxkMJj8AOAwMBwwMOAAYGBgAGBgYAAcMDDgMDAcAbjsAAAAAAAAAAAAAAAAAAA=='), c => c.charCodeAt(0));
+// ---- picture ----
+const g = $('c').getContext('2d'), img = g.createImageData(640, 192), px = new Uint32Array(img.data.buffer);
+const colour = c => { const v = k => 85 * (2 * (c >> 3 + k & 1) + (c >> k & 1)); return 0xFF000000 | v(0) << 16 | v(1) << 8 | v(2); };
+let last = '';
+function draw({ io, mem }) {
+  const pal = Array.from(io.subarray(0xB0, 0xC0), c => colour(c & 63));
+  if (io[0x98] & 128) for (let i = 0, o = 0; i < 30720; i++, o += 4) { px[o] = px[o + 1] = pal[mem[i] >> 4]; px[o + 2] = px[o + 3] = pal[mem[i] & 15]; }
+  else { const wide = io[0x99] & 16, cols = wide ? 80 : 40, z = wide ? 1 : 2;       // text: a character, then its colours
+    for (let y = 0; y < 24; y++) for (let x = 0; x < cols; x++) { const a = (y * cols + x) * 2, ch = mem[a] & 127, ink = pal[8 + (mem[a + 1] >> 3 & 7)], paper = pal[mem[a + 1] & 7];
+      for (let r = 0; r < 8; r++) { const bits = FONT[ch * 8 + r]; let o = (y * 8 + r) * 640 + x * 8 * z; for (let b = 0; b < 8; b++) for (let k = 0; k < z; k++) px[o++] = bits >> b & 1 ? ink : paper; } } }
+  g.putImageData(img, 0, 0);
+  const c = colour(io[0x9A] & 63), css = `rgb(${c & 255},${c >> 8 & 255},${c >> 16 & 255})`; if (css != last) $('set').style.background = last = css;
+}
+// ---- the disk: songs are kept in the browser, the same ones as in the simple player ----
+const STORE = 'acid90-songs', sect = (t, s) => (t * 18 + s - 1) * 256;
+function songs(d, put) {                 // the sectors of SONG1.DAT to SONG4.DAT. put: { SONG1: text } goes in, else they come out
+  const got = {};
+  for (let i = 0; i < 72; i++) { const e = sect(17, 3) + i * 32, name = String.fromCharCode(...d.subarray(e, e + 11)); if (!/^SONG[1-4]   DAT$/.test(name)) continue;
+    const key = name.slice(0, 5), list = []; let q = d[e + 13], n = 0;
+    while (q < 68 && n++ < 68) { const v = d[sect(17, 2) + q], t = (q >> 1) + (q >= 34), s = q & 1 ? 10 : 1; for (let j = 0; j < (v >= 0xC0 ? v & 15 : 9); j++) list.push(sect(t, s + j)); q = v; }
+    if (put?.[key]) { const b = Uint8Array.from(atob(put[key]), c => c.charCodeAt(0)); // a song from an older version is shorter: the rest is empty
+      if (b.length <= list.length * 256) { const all = new Uint8Array(list.length * 256); all.set(b); list.forEach((o, j) => d.set(all.subarray(j * 256, j * 256 + 256), o)); } }
+    else if (!put && d[list[0]] == 0x41 && d[list[0] + 1] == 0x39) got[key] = btoa(list.map(o => String.fromCharCode(...d.subarray(o, o + 256))).join('')); }
+  return got; }
+let base, disk, ours = {}, kept = {}, node, ctx, gain, running = false;
+const bytes = (name, url) => window.INLINE ? Promise.resolve(Uint8Array.from(atob(INLINE[name]), c => c.charCodeAt(0))) : fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(url + ' did not load'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+const say = t => $('msg').textContent = t;
+let post = () => {}, receive;
+
+// ---- the changes ----
+const NAMES = ['Kick', 'Snare', 'Clap', 'Rim', 'Closed hat', 'Open hat', 'Cowbell', 'Conga'], RATE = Disk.RATE, MAX = 7936, SHORT = 100;
+const LOOKS = ['Silver', 'Midnight', 'Acid', 'Boot green'];
+const READY = Object.entries({ 'High contrast': '000 000 111 333 111 333 333 030 330 033 303 330 310 300 300 111', 'Pitch black': '000 111 222 222 100 333 333 333 300 222 321 300 311 300 330 100', Cherry: '000 200 300 311 100 333 333 330 321 033 313 330 310 330 333 100', Miami: '000 213 313 323 102 000 333 033 313 330 032 313 302 330 333 102',
+  Pocket: '010 231 230 332 020 010 333 332 230 131 331 332 230 332 333 020', Amber: '000 210 320 330 100 332 333 310 330 321 332 330 310 300 333 100', Arctic: '000 233 333 333 012 001 333 023 033 313 331 033 023 300 330 011', Sunset: '000 102 203 213 200 332 333 310 330 303 321 330 310 300 333 101',
+  Candy: '000 323 333 333 102 102 333 302 033 330 031 313 302 300 333 102', Cocoa: '000 211 321 332 100 000 333 310 332 031 033 320 210 300 330 110', Cyberpunk: '001 000 102 303 000 033 333 033 303 130 330 033 303 202 330 102' }).map(([n, p]) => [n, p.split(' ')]);
+const PARTS = [['Panels', 1], ['Text', 5], ['Steps', 0], ['Beat columns', 15], ['Bass', 7], ['Acid', 8], ['Drums 1', 9], ['Drums 2', 10], ['Accents', 14], ['Bright text', 6], ['Buttons', 2], ['Edges', 3], ['Logo 1', 11], ['Logo 2', 12], ['Logo 3', 4], ['Beat light', 13]];
+const css = c => '#' + [...c].map(n => '05af'[n] + '05af'[n]).join('');
+let o, looks, mine = Array(8).fill(null), now = 0, part = -1, open = -1;     // mine: { name, src, len, vol }: src at the machine's speed, -1 to 1
+const made = i => { const m = mine[i]; if (!m) return o.drums[i]; const n = m.len, d = new Uint8Array(n), fade = m.raw && n == m.src.length ? 1 : Math.min(60, n);
+  for (let k = 0; k < n; k++) d[k] = Math.max(1, Math.min(79, Math.round(Disk.REST + Disk.PEAK * m.vol * (m.src[k] || 0) * Math.min(1, (n - k) / fade)))); return d; };       // raw: from a disk, so it has its end already
+const drums = () => NAMES.map((_, i) => made(i)), lengths = () => NAMES.map((_, i) => mine[i] ? mine[i].len : o.drums[i].length), secs = n => (n / RATE).toFixed(2);
+let tone = { saw: [0, 0], square: [0, 0] }; const eight = () => Waves.pages(tone, o.waves);
+const wants = () => ({ waves: eight(), looks, drums: drums(), name: $('name').value });
+const EDITS = 'acid90-studio', b64 = a => { let s = ''; const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+function keep() { try { localStorage.setItem(EDITS, JSON.stringify({ name: $('name').value, looks, tone, mine: mine.map(m => m && { name: m.name, kind: m.kind, unit: m.unit, raw: m.raw, len: m.len, vol: m.vol, src: b64(Int16Array.from(m.src, v => v * 32767)) }) })); } catch { say('This browser would not keep your changes. Save the DSK before you leave.'); } }
+function recall() {
+  let s; try { s = JSON.parse(localStorage.getItem(EDITS)); } catch {} if (!s) return;
+  if (typeof s.name == 'string') $('name').value = Disk.clean(s.name);
+  if (s.looks?.length == 4 && s.looks.every(l => l.length == 16 && l.every(c => /^[0-3]{3}$/.test(c)))) looks = s.looks;
+  for (const w of ['saw', 'square']) { const t = s.tone?.[w]; if (t?.length == 2 && t.every(v => Number.isInteger(v) && v >= 0 && v <= Waves.MOST)) tone[w] = t; }
+  if (s.mine?.length == 8) { const was = mine; try { mine = s.mine.map(m => { if (!m) return null; const b = Uint8Array.from(atob(m.src), c => c.charCodeAt(0)), src = Float32Array.from(new Int16Array(b.buffer), v => v / 32767); return { name: String(m.name), ...m.raw && { raw: true }, ...Rebirth.KIND[m.kind] && { kind: m.kind, unit: m.unit }, src, len: Math.max(SHORT, Math.min(src.length, MAX, m.len | 0)), vol: Math.max(.05, Math.min(1, +m.vol || 1)) }; }); if (!Disk.fits(o, lengths())) mine = was; } catch { mine = was; } }
+}
+let later; const live = what => { clearTimeout(later); if (running && what == 'waves') post({ live: { waves: Waves.cook(eight()) } }); else if (running) { const l = Disk.live(o, wants()); if (l) post({ live: what == 'look' ? { looks: l.looks, look: o.skins + now * 25 } : { drums: l.drums } }); } later = setTimeout(keep, 300); };
+
+// ---- hearing a drum, as the machine's converter makes it ----
+let sound; function audio() { if (!ctx) { ctx = new (window.AudioContext || webkitAudioContext)({ latencyHint: 'interactive' }); gain = ctx.createGain(); volume(); gain.connect(ctx.destination); } if (ctx.state != 'running') ctx.resume(); return ctx; }
+function hear(i) {
+  const c = audio(), d = made(i), n = Math.ceil(d.length / RATE * c.sampleRate), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (let k = 0; k < n; k++) a[k] = ((d[Math.floor(k * RATE / c.sampleRate)] ?? Disk.REST) - Disk.REST) / 64;
+  try { sound?.stop(); } catch {} sound = c.createBufferSource(); sound.buffer = b; sound.connect(gain); sound.start();
+  const h = $('list').children[i].querySelector('.hear'); h.classList.add('hit'); setTimeout(() => h.classList.remove('hit'), 150);
+}
+// a sound file becomes one channel at the machine's speed, without the silence in front, and nothing above what it can play
+async function read(f) {
+  if (f.size > 60e6) throw Error(f.name + ' is too big');
+  let a; try { a = await audio().decodeAudioData(await f.arrayBuffer()); } catch { throw Error(f.name + ' is not a sound this browser can read'); }
+  const len = a.length, x = new Float32Array(len); for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < len; i++) x[i] += d[i] / a.numberOfChannels; }
+  let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); if (top < .0005) throw Error(f.name + ' is silent');
+  let from = 0; while (Math.abs(x[from]) < top * .01) from++; from = Math.max(0, from - 8);
+  const step = a.sampleRate / RATE, cut = Math.min(1, .94 / step), half = 16 / cut, n = Math.min(MAX, Math.ceil((len - from) / step)), src = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const p = from + i * step; let s = 0, w = 0; for (let k = Math.ceil(p - half); k <= p + half; k++) { const t = k - p, q = Math.PI * t * cut, y = (t ? Math.sin(q) / q : 1) * (.5 + .5 * Math.cos(Math.PI * t / half)); w += y; if (k >= from && k < len) s += x[k] * y; } src[i] = s / w; }
+  let peak = 0; for (const v of src) peak = Math.max(peak, Math.abs(v)); if (peak < .0005) throw Error(f.name + ' only has sound that is too high for Acid-90');
+  let end = n; while (end > SHORT && Math.abs(src[end - 1]) < peak * .008) end--; const out = new Float32Array(Math.max(SHORT, end)); out.set(src.subarray(0, end)); for (let i = 0; i < out.length; i++) out[i] /= peak;
+  return { name: f.name, src: out, peak };
+}
+const LEVEL = [1, .9, .85, .7, .55, .55, .5, .8];                       // how loud the original ones are beside each other
+const KNOWN = [/kick|bass.?drum|(^|[^a-z])(bd|kd)([^a-z]|$)/i, /snare|(^|[^a-z])(sd|sn)([^a-z]|$)/i, /clap|(^|[^a-z])(cp|clp)([^a-z]|$)/i, /rim|(^|[^a-z])rs([^a-z]|$)/i, /clos|(^|[^a-z])(ch|chh|hh|hc)([^a-z]|$)/i, /open|(^|[^a-z])(oh|ohh|ho)([^a-z]|$)/i, /cow|(^|[^a-z])cb([^a-z]|$)/i, /conga|bongo|tom|(^|[^a-z])perc/i];
+const slot = n => { const m = /^0?([1-8])[^0-9]/.exec(n); if (m) return m[1] - 1; const i = [5, 0, 1, 2, 3, 6, 7, 4].find(i => KNOWN[i].test(n)); return i ?? (/hat/i.test(n) ? 4 : -1); };
+async function take(files, only = -1) {
+  files = [...files]; if (!files.length || !o) return; const seen = files.filter(f => /^image\//.test(f.type)); if (seen.length) { ppack = 'own'; tab('player'); return ownImages(seen); } const dsk = files.find(f => /\.dsk$/i.test(f.name)); if (dsk) return $('player').hidden ? carry(dsk) : addDisk(dsk); const old = files.find(f => /\.rbs$/i.test(f.name)); if (old) return bring(old); say('Reading ' + (files.length > 1 ? files.length + ' files' : files[0].name));
+  const got = Array(8).fill(null), lost = []; let bad = '';
+  for (const f of files.slice(0, 40)) { let i = files.length == 1 && only >= 0 ? only : slot(f.name); if (i < 0 && files.length == 1) i = open; if (i < 0 || got[i]) { lost.push(f.name); continue; } try { got[i] = await read(f); } catch (e) { bad = e.message; } }
+  const n = got.filter(Boolean).length; if (!n) return say(bad || (files.length == 1 ? `Which drum is ${files[0].name}? Use Replace beside the one you want.` : 'No drum names in those file names. Try names like kick.wav or 1-kick.wav.'));
+  // several at once are a kit: they stay as loud beside each other as they were
+  const top = Math.max(...got.map(d => d?.peak || 0)); got.forEach((d, i) => { if (d) mine[i] = { name: d.name, src: d.src, len: d.src.length, vol: n > 1 ? Math.max(.05, d.peak / top) : LEVEL[i] }; });
+  let note = ''; const full = mine.map(m => m?.len), short = l => got.forEach((d, i) => { if (d) mine[i].len = Math.max(SHORT, Math.min(full[i], l)); });
+  if (!Disk.fits(o, lengths())) { let lo = SHORT, hi = MAX; while (lo < hi) { const m = lo + hi + 1 >> 1; short(m); if (Disk.fits(o, lengths())) lo = m; else hi = m - 1; } short(lo);
+    if (!Disk.fits(o, lengths())) { got.forEach((d, i) => { if (d) mine[i] = null; }); show(); return say('There is no space left. Make another drum shorter first.'); } note = n > 1 ? ' The long ones were cut to fit.' : ` It was cut to ${secs(lo)} seconds, because that is all the space left.`; }
+  const first = got.findIndex(Boolean); if (n == 1) open = first; show(); live('drums'); hear(first);
+  say((n == 1 ? NAMES[first] + ' is now ' + got[first].name + '.' : n + ' drums replaced.') + note + (lost.length ? ' Not used: ' + lost.slice(0, 3).join(', ') + (lost.length > 3 ? ' and more' : '') + '.' : '') + (bad ? ' ' + bad + '.' : ''));
+}
+// ---- drums on the page ----
+let target = -1; const choose = i => { target = i; $('file').multiple = i < 0; $('file').value = ''; $('file').click(); };
+function meters() { const l = lengths(), free = o.caps.reduce((a, b) => a + b) - 8 * 256, sum = l.reduce((a, b) => a + b); $('space').textContent = `${secs(sum)} of ${secs(free)} seconds`; $('used').style.width = sum / free * 100 + '%';
+  [...$('list').children].forEach((r, i) => { r.querySelector('.info span').textContent = (mine[i]?.name || 'Original') + ', ' + secs(l[i]) + ' s'; r.querySelector('.info i').style.width = Math.min(100, l[i] / 6000 * 100) + '%'; }); }
+function show() {
+  $('list').replaceChildren(...NAMES.map((n, i) => { const m = mine[i], row = el('div', { className: 'drum' + (m ? ' mine' : '') + (open == i ? ' open' : '') }), h = el('button', { className: 'hear', title: 'Hear it' }); h.innerHTML = '<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>'; h.append(n); h.setAttribute('aria-label', 'Hear ' + n); h.onclick = () => hear(i);
+    const info = el('button', { className: 'info', aria: { expanded: open == i, label: n + ', settings' } }, el('span'), el('i')); info.onclick = () => { open = open == i ? -1 : i; show(); };
+    row.append(el('div', { className: 'head' }, h, info, el('button', { textContent: 'Replace', onclick: () => choose(i), aria: { label: 'Replace ' + n } })));
+    if (open == i) { const more = el('div', { className: 'more' });
+      if (!m) more.append(el('span', { className: 'small', textContent: 'This is the original. Replace it, and you can set its length and volume here.' }));
+      else { const slide = (label, min, max, value, text, set) => { const out = el('output', { textContent: text(value) }), r = el('input', { type: 'range', min, max, value }); r.oninput = () => { r.value = set(+r.value); out.textContent = text(+r.value); meters(); }; r.onchange = () => { live('drums'); hear(i); }; return el('label', {}, label, r, out); };
+        more.append(slide('Length', SHORT, m.src.length, m.len, v => secs(v) + ' s', v => m.len = Math.min(v, Math.max(SHORT, Math.min(m.src.length, Disk.room(o, lengths(), i))))), slide('Volume', 5, 100, Math.round(m.vol * 100), v => v + '%', v => { m.vol = v / 100; return v; }),
+          el('div', { className: 'row' }, el('button', { textContent: 'Back to the original', onclick: () => { const was = mine[i]; mine[i] = null; if (!Disk.fits(o, lengths())) { mine[i] = was; return say('The original does not fit now. Make another drum shorter first.'); } show(); live('drums'); hear(i); say(NAMES[i] + ' is the original again.'); } }))); }
+      row.append(more); }
+    return row; })); meters();
+}
+$('file').onchange = () => take($('file').files, target); $('kit').onclick = () => choose(-1);
+$('alldrums').onclick = () => { if (!o || !mine.some(Boolean) || !confirm('Put all eight original drums back?')) return; mine = Array(8).fill(null); open = -1; show(); live('drums'); say('All the original drums are back.'); };
+let inside = 0; addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); }); addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); const r = e.target.closest?.('.drum'); if ([...e.dataTransfer.files].every(f => !/\.(dsk|rbs)$/i.test(f.name) && !/^image\//.test(f.type))) tab('drums'); take(e.dataTransfer.files, r ? [...$('list').children].indexOf(r) : -1); });
+// ---- colours on the page ----
+const chips = p => el('span', {}, ...[1, 5, 7, 8, 9, 10].map(i => { const c = el('i'); c.style.background = css(p[i]); return c; })), same = (a, b) => a.every((c, i) => c == b[i]);
+const card = (name, p, on, pick) => el('button', { className: 'look', onclick: pick, aria: { pressed: on } }, el('span', { textContent: name }), chips(p));
+const light = c => { const [r, g, b] = [...c].map(n => (n / 3) ** 2.2); return .2126 * r + .7152 * g + .0722 * b + .05; }, contrast = (a, b) => Math.max(light(a), light(b)) / Math.min(light(a), light(b));
+function paint() {
+  const p = looks[now]; jamshow();                                      // the timeline wears the same colours
+  $('looks').replaceChildren(...looks.map((l, i) => card(LOOKS[i], l, i == now, () => { now = i; paint(); live('look'); })));
+  $('fill').textContent = 'Ready-made colours for ' + LOOKS[now];
+  $('ready').replaceChildren(...[['Original', o.looks[now]], ...READY].map(([n, c]) => card(n, c, same(p, c), () => { looks[now] = [...c]; paint(); live('look'); })));
+  $('parts').replaceChildren(...PARTS.map(([n, i], k) => { const c = el('i'); c.style.background = css(p[i]); return el('button', { className: 'part', aria: { pressed: k == part }, onclick: () => { part = part == k ? -1 : k; paint(); } }, c, n); }));
+  $('pick').hidden = part < 0; if (part >= 0) { const [n, i] = PARTS[part]; $('which').textContent = n + ' in ' + LOOKS[now];
+    $('sixty').replaceChildren(...Array.from({ length: 64 }, (_, k) => { const c = '' + (k >> 4) + (k >> 2 & 3) + (k & 3), b = el('button', { aria: { pressed: p[i] == c, label: `red ${c[0]}, green ${c[1]}, blue ${c[2]}` }, onclick: () => { p[i] = c; paint(); live('look'); } }); b.style.background = css(c); return b; })); }
+  $('warn').textContent = contrast(p[1], p[5]) < 2.5 ? 'The text is hard to read on these panels.' : [7, 8, 9, 10].some(i => p[i] == p[0]) ? 'One track has the same colour as the empty steps, so its notes are invisible.' : 'The CoCo 3 has 64 colours to choose from.';
+}
+const TABS = ['drums', 'colours', 'rebirth', 'waves', 'player'], tab = t => { for (const n of TABS) { $(n).hidden = n != t; $('t-' + n).setAttribute('aria-selected', n == t); $('t-' + n).tabIndex = n == t ? 0 : -1; } if (t == 'player') playershow(); };
+for (const n of TABS) { $('t-' + n).onclick = () => tab(n); $('t-' + n).onkeydown = e => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.stopPropagation(); e.preventDefault(); const m = TABS[(TABS.indexOf(n) + (e.key == 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]; tab(m); $('t-' + m).focus(); } }; }
+// ---- waves on the page ----
+let which = 'saw', noted, shapes = []; const SHAPES = ['SAW', 'SQUARE', 'DIRTY', 'SYNC', 'TALK', 'PULSE'];
+function waveuse() {                                                     // does anybody play the wave that is being changed?
+  const names = shapes.map(s => SHAPES[s]), hits = ['BASS', 'ACID'].filter((_, i) => which == 'saw' ? shapes[i] != 1 : shapes[i] == 1);
+  $('inuse').textContent = !names.length ? 'Start the machine to hear your changes in the music. They go in by themselves.' : `BASS plays ${names[0]}, ACID plays ${names[1]}. ` + (hits.length ? `You hear this in ${hits.join(' and ')}, as soon as you let go of a slider.` : `So you do not hear ${WAVE[which][0]} in the music yet: press G or H, then Z until it says ${WAVE[which][0]}.`);
+}
+const WAVE = { saw: ['SAW', 'DIRTY, SYNC, TALK and PULSE are made from SAW, so they change along with it.'], square: ['SQUARE', 'Only SQUARE changes.'] };
+function waveshow() {
+  const [b, f] = tone[which]; $('which2').replaceChildren(...Object.keys(WAVE).map(k => el('button', { onclick: () => { which = k; waveshow(); }, aria: { pressed: which == k } }, WAVE[k][0], el('span', { textContent: tone[k].some(Boolean) ? 'yours' : 'original' }))));
+  $('bite').value = b; $('fold').value = f; $('bite1').textContent = b; $('fold1').textContent = f; $('plain').disabled = !b && !f; $('wavetip').textContent = WAVE[which][1];
+  waveuse(); const c = $('scope'), x = c.getContext('2d'), w = c.width, h = c.height, line = (y, ink, thick) => { x.beginPath(); for (let i = 0; i <= 512; i++) x.lineTo(i / 512 * w, h / 2 - y[i & 255] * h * .42); x.strokeStyle = ink; x.lineWidth = thick; x.lineJoin = 'round'; x.stroke(); }, q = which == 'saw' ? 0 : 1;
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#34343a'; x.fillRect(0, h / 2 - 1, w, 2); line(Waves.wave(q, 1.7, 22, 0, 0), '#5a5a62', 3); line(Waves.wave(q, 1.7, 22, b, f), '#ffe92e', 6);
+}
+function hearwave() {                                                    // a low note and a high one, closing its filter, as the machine plays them
+  const c = audio(), n = c.sampleRate * 1.3 | 0, buf = c.createBuffer(1, n, c.sampleRate), a = buf.getChannelData(0), p = eight()[(which == 'saw' ? 0 : 4) + 2]; let at = 0;
+  for (let i = 0; i < n; i++) { const t = i / c.sampleRate, k = t < .65 ? 0 : 1, u = t - k * .65, bright = Math.max(8, Math.round(29 - u * 34)), end = Math.min(1, (.6 - u) / .03, u / .002); at = (at + (k ? 130.8 : 65.4) / c.sampleRate) % 1; a[i] = end > 0 ? (p[bright * 256 + (at * 256 | 0)] - 48) / 90 * end : 0; }
+  try { noted?.stop(); } catch {} noted = c.createBufferSource(); noted.buffer = buf; noted.connect(gain); noted.start(); }
+for (const [i, id] of ['bite', 'fold'].entries()) { $(id).oninput = () => { tone[which][i] = +$(id).value; waveshow(); }; $(id).onchange = () => { live('waves'); if (!running || !sounding) hearwave(); }; }
+$('try').onclick = hearwave; $('plain').onclick = () => { tone[which] = [0, 0]; waveshow(); live('waves'); say(WAVE[which][0] + ' is the original again.'); };
+// ---- old ReBirth songs ----
+const NATURAL = ['BD', 'SD', 'CP', 'RS', 'CH', 'OH', 'CB', 'LT']; let old = null, result = null, to = 1, waiting = 0;
+const count = (n, one, many = one + 's') => n.toLocaleString('en') + ' ' + (n == 1 ? one : many), percent = (a, b) => { const p = 100 * a / b; return p > 0 && p < 1 ? 'Less than 1%' : p > 99 && p < 100 ? '99%' : Math.round(p) + '%'; };
+$('rbs').onclick = () => { $('rbsfile').value = ''; $('rbsfile').click(); }; $('rbsfile').onchange = () => { const f = $('rbsfile').files[0]; if (f && o) bring(f); };
+async function bring(f) {
+  tab('rebirth'); try { if (f.size > 5e6) throw Error(f.name + ' is too big for a ReBirth song'); const s = Rebirth.parse(new Uint8Array(await f.arrayBuffer())); old = s; old.name = f.name.replace(/\.rbs$/i, ''); $('own').checked = true; const used = songs(disk); to = [1, 2, 3, 4].find(n => !used['SONG' + n]) || to; weigh(); say(old.name + ' is read. Choose where it goes.'); }
+  catch (e) { say(e.message + '.'); }
+}
+function weigh() {
+  $('song').hidden = !old; if (!old) return;
+  try { result = Rebirth.convert(old, { fits: l => Disk.fits(o, l), drums: NATURAL.map((kind, i) => ({ kind: mine[i]?.kind || kind, unit: mine[i]?.unit, length: lengths()[i] })), kit: $('own').checked, look: now }); } catch (e) { result = null; $('song').hidden = true; return say('That song did not convert: ' + e.message + '.'); }
+  const r = result.report, secs = Math.round(r.bars * 240 / result.tempo); $('title').textContent = old.name;
+  $('about').textContent = [old.title, `${result.tempo} beats a minute`, r.plays ? `${count(r.bars, 'bar')}, ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : 'patterns only'].filter(Boolean).join(' · ');
+  const yes = [], no = [], names = l => l.join(', ');
+  yes.push(r.plays ? r.bars == r.all ? `All ${count(r.all, 'bar')}, as a jam. Press P to play it.` : `The first ${r.bars} of ${r.all} bars, as a jam. Press P to play it.` : 'Its patterns. The file has no arrangement, so there is no jam.');
+  yes.push(`${count(r.patterns[0], 'bass pattern')}, ${count(r.patterns[1], 'acid pattern')} and ${count(r.patterns[2], 'drum pattern')}, which you can change like any other.`);
+  if (r.notes) yes.push(count(r.notes, 'note') + (r.folded ? `. ${percent(r.folded, r.notes)} of them ${r.folded == 1 ? 'was' : 'were'} out of reach and moved an octave.` : ', all at their own pitch.')); if (r.tuned) yes.push('Turns of the tune knob, as real notes.');
+  if (r.hits) yes.push(`${r.dropped ? percent(r.hits - r.dropped, r.hits) : 'All'} of its ${count(r.hits, 'drum hit')}.`); if (result.kit) yes.push('A kit of ' + names(result.kit.filter(Boolean).map(d => d.name)) + '.' + (r.moved ? ' Some sit in another row than their name on the CoCo, because that keeps more hits. The Drums tab shows which is where.' : ''));
+  if (r.bars < r.all) no.push(`The last ${count(r.all - r.bars, 'bar')}. A jam holds 253 changes, and this song has more.`);
+  if (r.dropped) no.push(`${percent(r.dropped, r.hits)} of the drum hits. Acid-90 plays two drums at once, so the kick and the snare go before a hat.`);
+  if (r.swapped.length) no.push('Some drums play with the closest sound in the kit: ' + names(r.swapped.map(x => x.replace(' > ', ' as '))) + '.'); if (r.gone.length) no.push('Drums with nothing like them in the kit: ' + names(r.gone) + '.');
+  if (r.merged || r.eased) no.push(`Small differences: ${count(r.merged + r.eased, 'time')} a pattern that is nearly the same plays instead, to fit in 32 patterns a track and one jam.`);
+  if (r.knobs) no.push(`${count(r.knobs, 'knob move')}: filter sweeps, fades and so on. The knobs stay where they were most of the time.`);
+  const fx = [r.echo && 'the echo', result.report.sets.some(x => x.wave == 2) && 'the distortion (the DIRTY wave stands in for it)', result.report.sets.some(x => x.wave == 4) && 'the pattern filter (the TALK wave stands in for it)'].filter(Boolean); if (fx.length) no.push('Effects: ' + names(fx) + '.');
+  if (r.swing) no.push('The swing. Acid-90 plays every step straight.'); if (Math.abs(r.tempo - result.tempo) > .6) no.push(`Its tempo of ${Math.round(r.tempo)}. Acid-90 goes from 60 to 200.`); if (old.mod && !/standard rebirth/i.test(old.mod)) no.push(`The sounds of the mod it was made for, ${old.mod}.`);
+  const list = l => el('ul', {}, ...l.map(textContent => el('li', { textContent }))); $('tells').replaceChildren(el('h3', { textContent: 'What comes across' }), list(yes), ...no.length ? [el('h3', { textContent: 'What gets lost' }), list(no)] : []); slots();
+}
+function slots() {
+  const used = songs(disk); $('slots').replaceChildren(...[1, 2, 3, 4].map(n => el('button', { onclick: () => { to = n; slots(); }, aria: { pressed: n == to } }, 'Song ' + n, el('span', { textContent: used['SONG' + n] ? 'in use' : 'empty' }))));
+  $('into').textContent = `Put it in Song ${to}` + (running ? ' and play' : '');
+}
+$('own').onchange = weigh;
+$('into').onclick = () => {
+  if (!result || waiting) return; const key = 'SONG' + to, used = songs(disk)[key], loses = [used && `Song ${to} is in use and will be replaced.`, result.kit && mine.some(m => m && !m.kind) && 'The drums you put in will be replaced by the kit of this song.', unsaved() && 'What you changed since you loaded or saved a song will be gone.'].filter(Boolean);
+  if (loses.length && !confirm(loses.join('\n') + '\nGo on?')) return;
+  if (result.kit) { mine = result.kit.map(d => d && { ...d, len: d.src.length }); open = -1; show(); live('drums'); }
+  let s = ''; for (const c of result.file) s += String.fromCharCode(c); songs(disk, { [key]: btoa(s) }); saveSongs(); songList(); slots();
+  if (!running) return say(`${old.name} is in Song ${to}. Start the machine, and it loads by itself.`, wanted = to);
+  post({ disk: disk.slice() }); load(to);
+};
+// the machine loads it with its own keys, then plays the jam
+let wanted = 0, reading = null; const tap = k => new Promise(ok => { press(k, false); setTimeout(() => { release(k, false); setTimeout(ok, 120); }, 90); });
+async function load(n, plays = result ? result.report.plays : true) { if (waiting) return; waiting = n; say('Loading Song ' + n); let done; const loaded = new Promise(ok => done = ok); let seen = false; const end = setTimeout(done, 6000); reading = busy => { if (busy) seen = true; else if (seen) done(); };
+  await tap('L'); await tap('' + n); await loaded; clearTimeout(end); reading = null; await new Promise(ok => setTimeout(ok, 250)); touched = false; if (plays == null) { waiting = 0; jamshow(); return say(`Song ${n} is loaded.`); } await tap(plays ? 'P' : 'SPACE'); waiting = 0; jamshow(); say(plays ? `Song ${n} is playing its jam. P plays it from the top, SPACE stops.` : `Song ${n} is playing. 1 to 8 change the pattern.`); }
+const saveSongs = () => { try { localStorage.setItem(STORE, JSON.stringify({ ...kept, ...Object.fromEntries(Object.entries(songs(disk)).filter(([k, v]) => v != ours[k])) })); return true; } catch { return false; } };
+// ---- carrying on with a disk from before ----
+$('opendsk').onclick = () => { $('dskfile').value = ''; $('dskfile').click(); }; $('dskfile').onchange = () => { const f = $('dskfile').files[0]; if (f && o) carry(f); };
+function carrySound(name, p) {                                           // the drums and waves of a disk, to go on with
+    open = -1; mine = p.drums.map((s, i) => s.length == o.drums[i].length && s.every((v, k) => v == o.drums[i][k]) ? null : { name: 'From ' + name, raw: true, src: Float32Array.from(s, v => (v - Disk.REST) / Disk.PEAK), len: s.length, vol: 1 });
+    const s = Waves.guess(0, p.waves.slice(0, 4), o.waves.slice(0, 4)), q = Waves.guess(1, p.waves.slice(4), o.waves.slice(4)); tone = { saw: s || [0, 0], square: q || [0, 0] }; show(); waveshow(); live('drums'); live('waves'); keep(); return s && q; }
+async function carry(f) {
+  if (waiting) return; const all = new Uint8Array(await f.arrayBuffer()), d = all.subarray(all.length % 256); if (d.length != 161280) return say(f.name + ' is not a CoCo disk of 35 tracks.');
+  let player = false; try { Disk.file(d, 'PLAY1'); player = true; } catch {} if (player) return carryPlayer(f, d);
+  let p = null, theirs = {}; try { theirs = songs(d); } catch {} try { p = Disk.open(d); } catch {} const n = Object.keys(theirs).length; if (!p && !n) { let older = false; try { older = !!Disk.file(d, 'CODE1'); } catch {} return say(f.name + (older ? ' is an older Acid-90 without songs of its own, so there is nothing to bring over.' : ' is not an Acid-90 disk.')); }
+  const own = $('name').value || mine.some(Boolean) || [...tone.saw, ...tone.square].some(Boolean) || looks.some((l, i) => !same(l, o.looks[i])) || Object.entries(songs(disk)).some(([k, v]) => v != ours[k]);
+  if ((own || unsaved()) && !confirm(`${f.name} replaces ${p ? 'your drums, colours, waves, name and songs' : 'your songs'} on this page.\nSave a DSK first if you want to keep them. Go on?`)) return;
+  const empty = btoa('\0'.repeat(4096)); songs(disk, Object.fromEntries([1, 2, 3, 4].map(i => ['SONG' + i, theirs['SONG' + i] || empty]))); kept = {}; let note = '';
+  if (p) {
+    $('name').value = Disk.named(o, p); looks = p.looks.map(l => [...l]); open = -1;
+    if (!carrySound(f.name, p)) note = ' Its waves were not made here, so those are the originals.'; paint(); live('look');
+  } else note = ' It is from an older version, so only its songs came along.';
+  saveSongs(); songList(); slots(); if (running) post({ disk: disk.slice() }); jamshow(); say(`${f.name} is open, with ${count(n, 'song')}.${note}`);
+}
+// ---- the finished disk ----
+const songList = () => { playershow(); const s = Object.keys(songs(disk)).map(k => k.slice(4)); $('onit').textContent = 'Songs on your disk: ' + (s.join(', ') || 'none yet') + '.'; };
+$('name').oninput = () => { const n = $('name'), at = n.selectionStart, c = Disk.clean(n.value); if (c != n.value.toUpperCase()) { const less = n.value.length - c.length; n.value = c; n.setSelectionRange(at - less, at - less); } clearTimeout(later); later = setTimeout(keep, 300); };
+$('save').onclick = () => {
+  if (!o || jamchanged && !confirm('Your changes to the jam are not saved in a song, so they will not be on the disk.\nMake the disk without them?')) return; try { const d = Disk.build(o, wants(), disk), name = (Disk.clean($('name').value).replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'MYACID90') + '.DSK';
+    download(d, name); say(`${name} is saved. On the CoCo, type RUN"ACID90" as always. If your browser added a (1) to the name, take it out: a CoCo SDC does not show files with ( ) in their name.`); } catch (e) { say('The disk was not made: ' + e.message); } };
+const download = (d, name) => { const a = el('a', { href: URL.createObjectURL(new Blob([d], { type: 'application/octet-stream' })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+// ---- the player disk: a list of songs of its own, copied when they are added ----
+const PSTORE = 'acid90-studio-player', unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), packed = new Map();
+let plist = [], ppack = Player.packs[0].id, ptext = null;               // ptext null: the text of the pictures
+const plook = () => ppack == 'own' ? ownlook() : Player.packs.find(p => p.id == ppack), pwords = () => ptext ?? plook().text, clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const weighed = s => { if (!packed.has(s.data)) packed.set(s.data, Player.squeeze(unb64(s.data))); return { title: s.title, ...packed.get(s.data) }; };
+const pkeep = () => { try { localStorage.setItem(PSTORE, JSON.stringify({ pack: ppack, text: ptext, list: plist })); } catch { say('This browser would not keep the player list. Save the player disk before you leave.'); } };
+function precall() { let s; try { s = JSON.parse(localStorage.getItem(PSTORE)); } catch {} if (!s) return; if (s.pack == 'own' || Player.packs.some(p => p.id == s.pack)) ppack = s.pack; if (typeof s.text == 'string') ptext = Player.plain(s.text);
+  if (Array.isArray(s.list)) plist = s.list.filter(x => { try { return Player.good(unb64(x.data)); } catch { return false; } }).map(x => ({ title: Player.title(String(x.title)), data: x.data, from: x.from | 0 })); }
+function padd(items) {                                                   // [{ title, data, from }]. As many as fit
+  let n = 0; for (const s of items) { plist.push(s); if (Player.size(plist.map(weighed), pwords()) > Player.ROOM) { plist.pop(); break; } n++; } pkeep(); playershow(); return n; }
+async function addDisk(f) {
+  const all = new Uint8Array(await f.arrayBuffer()), d = all.subarray(all.length % 256), name = Player.title(f.name.replace(/\.dsk$/i, '')); if (d.length != 161280) return say(f.name + ' is not a CoCo disk of 35 tracks.');
+  let items = [], is = false; try { Disk.file(d, 'PLAY1'); is = true; } catch {}
+  try { if (is) { const p = Player.open(d); items = p.songs.map(s => ({ title: s.title, data: b64(s.file), from: 0 })); if (!plist.length && ptext == null && !Player.packs.some(k => k.text == p.text)) ptext = Player.plain(p.text); }
+    else { const got = Object.entries(songs(d)).filter(([, v]) => Player.good(unb64(v))); items = got.map(([k, v]) => ({ title: got.length > 1 ? name.slice(0, Player.TITLE - 2) + ' ' + k.slice(4) : name, data: v, from: 0 })); } } catch (e) { return say(e.message + '.'); }
+  if (!items.length) return say(f.name + ' has no songs of Acid-90 on it.'); const n = padd(items);
+  say(n == items.length ? `${count(n, 'song')} from ${f.name} added. ${n == 1 ? 'It plays' : 'They play'} with the drums and waves of this Studio.` : `Only ${n} of the ${items.length} songs in ${f.name} fit.`); }
+// a player disk to go on with: its songs, text and pictures, and its drums and waves
+function carryPlayer(f, d) {
+  let p, q; try { p = Player.open(d); q = Player.parts(d); } catch (e) { return say(e.message + '.'); } tab('player');
+  if ((plist.length || mine.some(Boolean) || [...tone.saw, ...tone.square].some(Boolean) || places.some(x => x.im || x.kept)) && !confirm(`${f.name} replaces your player: its songs, text and pictures, and the drums and waves of the Studio.\nSave your disks first if you want to keep them. Go on?`)) return;
+  plist = p.songs.filter(s => Player.good(s.file)).map(s => ({ title: s.title, data: b64(s.file), from: 0 })); const l = q.look, eq = (a, b) => JSON.stringify(a) == JSON.stringify(b), pics = Player.pictures(l), ready = Player.packs.find(k => eq(Player.pictures(k).map(x => [...x]), pics.map(x => [...x])) && eq(k.ramps, l.ramps));
+  if (ready) ppack = ready.id; else { ppack = 'own'; mood = Object.keys(MOODS).find(m => eq(Player.packs[MOODS[m]].fixed, l.fixed)) || 'Bright'; const g = gallery(), sets = l.ramps.map(x => RAMPS.findIndex(y => eq(x, y))).filter(i => i >= 0); if (sets.length) ramps = [...new Set(sets)].sort((a, b) => a - b); ospeed = Math.max(1, Math.min(10, 11 - l.speed)); place = 0;
+    places = pics.map(x => { const i = g.findIndex(y => y.picture.every((v, k) => v == x[k])); return i >= 0 ? { ours: i } : { kept: b64(Own.pack(x)) }; }); ownpack = null; okeep(); }
+  ptext = p.text == plook().text ? null : Player.plain(p.text); carrySound(f.name, q); pkeep(); $('ptext').blur(); playershow(); say(`${f.name} is open, with ${count(plist.length, 'song')}, its pictures, drums and waves.`); }
+function pspace() {
+  const used = Player.size(plist.map(weighed), pwords()), n = plist.length, left = Player.ROOM - used, each = n ? plist.reduce((a, s) => a + weighed(s).packed.length + s.title.length + 7, 0) / n : 450, over = left < 0, tight = ppack == 'own' && !plook().files, blank = !pwords().replace(/[$ ]/g, '');
+  $('pspace').textContent = over ? 'Too full' : `${Math.round(used / Player.ROOM * 100)}% full, ${left < each ? 'no room for another' : `room for about ${Math.floor(left / each)}${n ? ' more' : ''}`}`; $('pmeter').classList.toggle('full', over); $('pmeter').firstChild.style.width = Math.min(100, used / Player.ROOM * 100) + '%';
+  $('psave').disabled = !n || over || blank || tight; $('psave').textContent = !n ? 'Add a song first' : over ? 'Take a song out, or shorten the text' : tight ? 'Those pictures do not fit together' : blank ? 'The scroller needs some text' : 'Save player disk'; }
+function playershow() {
+  if ($('player').hidden || !o) return; const have = songs(disk), used = [1, 2, 3, 4].map(n => have['SONG' + n]).map(v => v && Player.good(unb64(v)) ? v : null);
+  if (!$('packs').children.length) $('packs').append(...[...Player.packs, { id: 'own', label: 'Make your own' }].map(p => el('button', { className: 'pack', onclick: () => { ppack = p.id; pkeep(); playershow(); } }, el('canvas', { width: 160, height: 150 }), p.label)));
+  [...$('packs').children].forEach((b, i) => b.setAttribute('aria-pressed', (Player.packs[i]?.id || 'own') == ppack)); ownshow(); $('pnone').hidden = !!plist.length;
+  const move = (i, d) => { [plist[i], plist[i + d]] = [plist[i + d], plist[i]]; pkeep(); playershow(); const row = $('plist').children[i + d].querySelectorAll('button'); (row[d < 0 ? 0 : 1].disabled ? row[d < 0 ? 1 : 0] : row[d < 0 ? 0 : 1]).focus(); };
+  $('plist').replaceChildren(...plist.map((s, i) => { const w = weighed(s), t = el('input', { value: s.title, maxLength: Player.TITLE, autocomplete: 'off', spellcheck: false, aria: { label: 'Title of song ' + (i + 1) } }), now = s.from && used[s.from - 1];
+    t.oninput = () => { const at = t.selectionStart, c = Player.title(t.value); if (c != t.value.toUpperCase()) { const less = t.value.length - c.length; t.value = c; t.setSelectionRange(at - less, at - less); } s.title = c; pkeep(); pspace(); }; t.onkeydown = e => { if (e.key == 'Enter') t.blur(); };
+    const info = el('div', { className: 'small' }, `${count(w.steps / 16, 'bar')}, ${clock(w.secs)}${w.jam ? '' : '. No jam, so it plays its patterns in order'}`); if (now && now != s.data) info.append(el('button', { textContent: `Song ${s.from} has changed. Use the new one`, onclick: () => { const was = s.data; s.data = now; if (Player.size(plist.map(weighed), pwords()) > Player.ROOM) { s.data = was; return say('The new one does not fit.'); } pkeep(); playershow(); } }));
+    return el('li', {}, el('div', { className: 'line' }, el('span', { textContent: i + 1 }), t, el('button', { textContent: '\u2191', disabled: !i, onclick: () => move(i, -1), aria: { label: `Move ${s.title} up` } }), el('button', { textContent: '\u2193', disabled: i == plist.length - 1, onclick: () => move(i, 1), aria: { label: `Move ${s.title} down` } }), el('button', { textContent: '\u00d7', onclick: () => { plist.splice(i, 1); pkeep(); playershow(); }, aria: { label: `Take ${s.title} out` } })), info); }));
+  $('padd').replaceChildren(el('span', { textContent: 'Add' }), ...used.map((v, i) => el('button', { textContent: 'Song ' + (i + 1), disabled: !v, title: v ? '' : 'Empty', onclick: () => { if (!padd([{ title: 'SONG ' + (i + 1), data: v, from: i + 1 }])) return say('That song does not fit any more.'); const t = $('plist').lastChild.querySelector('input'); t.focus(); t.select(); say(`Song ${i + 1} is on the list${unsaved() && song == i + 1 ? ', as you last saved it' : ''}. Give it a title.`); } })), el('button', { textContent: 'From a DSK', onclick: () => { $('pfile').value = ''; $('pfile').click(); } }));
+  if (document.activeElement != $('ptext')) $('ptext').value = pwords(); $('pback').disabled = ptext == null; pspace(); moving(); }
+$('pfile').onchange = () => { const f = $('pfile').files[0]; if (f && o) addDisk(f); }; $('toplayer').onclick = () => { if (!o) return; tab('player'); if (!$('psave').disabled) return $('psave').click(); $('tools').scrollIntoView({ block: 'nearest' }); say(plist.length ? $('psave').textContent + ', then it can be saved.' : 'A player disk needs songs. Add them here in the Player tab first.'); };
+$('ptext').oninput = () => { ptext = Player.plain($('ptext').value); $('pback').disabled = false; pkeep(); pspace(); }; $('ptext').onblur = () => { $('ptext').value = pwords(); };
+$('pback').onclick = () => { ptext = null; pkeep(); playershow(); };
+$('psave').onclick = () => { try { const w = wants(), name = (Disk.clean(w.name).replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'MY') + 'PL.DSK'; download(Player.build(o, { ...w, pack: plook(), list: plist.map(weighed), text: pwords() }), name); say(`${name} is saved. On the CoCo, type RUN"PLAYER". If your browser added a (1) to the name, take it out: a CoCo SDC does not show files with ( ) in their name.`); } catch (e) { say('The disk was not made: ' + e.message + '.'); } };
+// ---- your own pictures. A place holds one of ours, { ours: 0 to 7 }, or an image: { im, url, style, amount } ----
+const OSTORE = 'acid90-studio-pictures', OURS = ['Smiley', 'Tunnel', 'Spiral', 'Plasma', 'Skull', 'City', 'Rain', 'Shaft', 'Jolly Roger', 'Flame', 'Pirate smiley', 'Biohazard'], MOODS = { Bright: 0, Dark: 1, L33T: 2 }, RAMPS = Player.packs.flatMap(p => p.ramps), STYLE = { echoes: ['Echoes', 'Size', 'Your shape stands still and lights up with the kick, and rings of it pulse outwards. For logos and clear shapes.'], melt: ['Melt', 'Detail', 'Light and dark become bands of colour that flow. For faces, clouds and smoke.'], freeze: ['Freeze', 'Motion', 'The picture stands still, and a spiral turns behind it.'], bubbles: ['Bubbles', 'Motion', 'The picture stands still, and bubbles fly out from behind it. For logos and clear shapes.'] };
+let ourpics = null, places = [4, 1, 5, 3].map(ours => ({ ours })), place = 0, mood = 'Bright', ramps = [0, 1, 2, 3, 4], ospeed = 6, ownpack = null;
+const gallery = () => ourpics ||= Player.packs.flatMap(p => Player.pictures(p)).map(picture => ({ picture, packed: Own.pack(picture) }));
+const made1 = p => p.kept ? p.made ||= { packed: unb64(p.kept), picture: Player.lzpic(unb64(p.kept)) } : p.im ? p.made ||= Own.make(p.im, p.style, p.amount) : gallery()[p.ours];
+function ownlook() { if (!ownpack) { const b = Player.packs[MOODS[mood]], hits = b.hits.map(h => [...h]); if (mood == 'Bright') hits[2] = ['330', '333'];
+    const look = { id: 'own', label: 'Make your own', ramps: ramps.map(i => RAMPS[i]), fixed: b.fixed, hits, speed: 11 - ospeed, turns: b.turns, text: 'ACID-90 PLAYER ... MADE BY ME ... NOW PLAYING: $ ... V FOR ANOTHER PICTURE ... C FOR OTHER COLOURS ... ARROWS FOR ANOTHER SONG ... 1 TO 4 TO MUTE ... R TO REPEAT ... SPACE TO BREATHE ...          ' }, pics = places.map(made1); ownpack = { ...Own.bundle(look, pics.map(p => p.packed)) || look, pics: pics.map(p => p.picture) }; } return ownpack; }
+const okeep = () => { try { localStorage.setItem(OSTORE, JSON.stringify({ places: places.map(p => p.im ? { url: p.url, name: p.name, style: p.style, amount: p.amount } : p.kept ? { kept: p.kept } : { ours: p.ours }), mood, ramps, speed: ospeed })); } catch { say('This browser would not keep your pictures. Save the player disk before you leave.'); } };
+const ochange = () => { ownpack = null; okeep(); playershow(); };
+const pixels = url => new Promise((ok, no) => { const i = new Image(); i.onerror = () => no(Error('This browser cannot read that image')); i.onload = () => { const w = i.naturalWidth || 480, h = i.naturalHeight || 480, s = 480 / Math.max(w, h), c = el('canvas', { width: Math.max(1, Math.round(w * s)), height: Math.max(1, Math.round(h * s)) }), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height); ok({ im: { w: c.width, h: c.height, data: d.data }, url: c.toDataURL('image/webp', .9) }); }; i.src = url; });
+async function ownImages(files) {
+  let bad = '', n = 0; const first = place; for (const f of [...files].slice(0, 4)) { const u = URL.createObjectURL(f); try { const { url } = await pixels(u), p = { im: (await pixels(url)).im, url }, at = (first + n) % 4; p.name = f.name; p.style = Own.shape(p.im) ? 'echoes' : 'melt'; p.amount = 5; p.made = Own.make(p.im, p.style, 5); places[at] = p; n++; } catch (e) { bad = f.name + ': ' + e.message + '.'; } URL.revokeObjectURL(u); }
+  ppack = 'own'; pkeep(); ochange(); say(bad || (n > 1 ? n + ' images are in.' : `${files[0].name} is picture ${first + 1}.`)); }
+async function orecall() { let s; try { s = JSON.parse(localStorage.getItem(OSTORE)); } catch {} if (!s) return; if (s.mood in MOODS) mood = s.mood; if (Array.isArray(s.ramps)) { const l = s.ramps.filter(i => RAMPS[i]).slice(0, 8); if (l.length) ramps = l; } if (s.speed >= 1 && s.speed <= 10) ospeed = s.speed | 0;
+  if (s.places?.length == 4) await Promise.all(s.places.map(async (p, i) => { if (OURS[p.ours]) places[i] = { ours: p.ours }; else if (p.kept) { const q = { kept: p.kept }; try { if (made1(q).picture.length == 24000) places[i] = q; } catch {} } else if (STYLE[p.style] && /^data:image\//.test(p.url)) try { const q = await pixels(p.url); places[i] = { im: q.im, url: p.url, name: String(p.name), style: p.style, amount: Math.max(0, Math.min(10, p.amount | 0)) }; if (!made1(places[i])) places[i] = { ours: i }; } catch {} })); ownpack = null; playershow(); }
+function ownshow() {
+  $('mypics').hidden = ppack != 'own'; if ($('mypics').hidden) return; const p = places[place], m = made1(p);
+  if (!$('four').children.length) $('four').append(...[0, 1, 2, 3].map(i => el('button', { className: 'pack', onclick: () => { place = i; playershow(); } }, el('canvas', { width: 160, height: 150 }), el('span'))));
+  [...$('four').children].forEach((b, i) => { b.setAttribute('aria-pressed', i == place); b.lastChild.textContent = `${i + 1}. ${places[i].im ? STYLE[places[i].style][0] : places[i].kept ? 'From a disk' : OURS[places[i].ours]}`; });
+  $('does').hidden = !p.im; $('pic').textContent = p.im ? 'Choose another image' : 'Choose an image'; if (p.im) { const has = has0(p);
+    $('styles').replaceChildren(...Own.STYLES.map(k => el('button', { textContent: STYLE[k][0], disabled: k == 'echoes' && !has, title: k == 'echoes' && !has ? 'Needs an even background, or a see-through one' : '', aria: { pressed: p.style == k }, onclick: () => { p.style = k; p.made = null; ochange(); } })));
+    $('much0').textContent = /freeze|bubbles/.test(p.style) && has ? 'Size' : STYLE[p.style][1]; $('much').value = p.amount; $('much1').textContent = p.amount; }
+  $('pictip').textContent = p.im ? STYLE[p.style][2] + (has0(p) ? '' : ' Echoes needs an image with an even or a see-through background.') + (m.simpler > 1 ? ' It was busy, so it has been simplified to fit on the disk.' : '') : p.kept ? 'This one came from a player disk, so it stays as it is.' : `Picture ${place + 1} is one of ours now.`;
+  $('ourpics').replaceChildren(...OURS.map((n, i) => el('button', { textContent: n, aria: { pressed: p.ours == i }, onclick: () => { places[place] = { ours: i }; ochange(); } })));
+  $('moods').replaceChildren(...Object.keys(MOODS).map(n => el('button', { textContent: n, aria: { pressed: mood == n }, onclick: () => { mood = n; ramps = Player.packs[MOODS[n]].ramps.map((_, i) => i + Player.packs.slice(0, MOODS[n]).reduce((a, p) => a + p.ramps.length, 0)); ospeed = 11 - Player.packs[MOODS[n]].speed; ochange(); } })));
+  $('ramps').replaceChildren(...RAMPS.map((r, i) => el('button', { className: 'look', aria: { pressed: ramps.includes(i), label: 'Colour set ' + (i + 1) }, onclick: () => { if (ramps.includes(i)) { if (ramps.length == 1) return say('The pictures need at least one set of colours.'); ramps = ramps.filter(k => k != i); } else { if (ramps.length == 8) return say('Eight sets is the most. Take one out first.'); ramps = [...ramps, i].sort((a, b) => a - b); } ochange(); } }, el('span', {}, ...r.map(c => { const e = el('i'); e.style.background = css(c); return e; })))));
+  $('pspeed').value = ospeed; $('pspeed1').textContent = ospeed; }
+const has0 = p => p.has ??= !!Own.shape(p.im);
+$('pic').onclick = () => { $('picfile').value = ''; $('picfile').click(); }; $('picfile').onchange = () => { if ($('picfile').files.length) ownImages($('picfile').files); };
+$('much').oninput = () => { $('much1').textContent = $('much').value; }; $('much').onchange = () => { const p = places[place]; p.amount = +$('much').value; p.made = null; ochange(); }; $('pspeed').oninput = () => { ospeed = +$('pspeed').value; $('pspeed1').textContent = ospeed; ownpack = null; ownlook(); }; $('pspeed').onchange = ochange;
+// the pictures on their cards move as on the CoCo, to a beat of their own
+let films = null, filming = 0; const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function moving() {
+  films ||= [...Player.packs.map((p, k) => ({ look: () => p, pics: Player.pictures(p), at: () => $('packs').children[k] })), { look: ownlook, at: () => $('packs').lastChild }, ...[0, 1, 2, 3].map(k => ({ look: ownlook, one: k, at: () => ppack == 'own' && $('four').children[k] }))].map(f => ({ ...f, turn: 0 })); if (filming) return; let began = 0, tick = 0;
+  const frame = t => { if ($('player').hidden) { filming = 0; return; } filming = calm.matches ? 0 : requestAnimationFrame(frame); began ||= t; const now = Math.floor((t - began) * .06); if (now == tick && tick) return; const from = Math.max(tick, now - 30); tick = now;
+    films.forEach(f => { const p = f.look(), to = f.at(); for (let i = from; i < now; i++) { const kick = i % 28 == 0; if (i % p.speed == 0 || kick) f.turn += p.turns && i % 896 > 447 ? -1 : 1; } if (!to) return;
+      const c = to.firstChild.getContext('2d'), im = c.createImageData(160, 150), out = new Uint32Array(im.data.buffer), pic = (f.pics || p.pics)[f.one ?? (now / 300 | 0) % 4], ink = Uint32Array.from(Player.colours(p, now / 600 | 0, f.turn, [(now + 14) % 28 < 3, now % 21 < 3, now % 28 < 3]), x => 0xFF000000 | 85 * x[2] << 16 | 85 * x[1] << 8 | 85 * x[0]);
+      for (let i = 0; i < 24000; i++) out[i] = ink[pic[i]]; c.putImageData(im, 0, 0); }); };
+  filming = requestAnimationFrame(frame); }
+// ---- running it ----
+async function inSoundThread(wasm, d) {
+  const add = u => ctx.audioWorklet.addModule(u);
+  if (window.INLINE) { const code = $('engine').textContent; await add(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).catch(() => add('data:text/javascript;charset=utf-8,' + encodeURIComponent(code))); } else await add('engine.js');
+  new WebAssembly.Module(wasm);                                          // refused here means refused there
+  node = new AudioWorkletNode(ctx, 'acid90-studio', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm, disk: d, places: o.places } });
+  node.port.onmessage = e => receive(e.data); node.onprocessorerror = () => say('The sound engine stopped. Reload the page to try again.'); post = m => node.port.postMessage(m);
+}
+async function inPage(wasm, d) {
+  let x; try { x = (await WebAssembly.instantiate(wasm, {})).instance.exports; } catch (e) { if (!window.PLAINJS) throw e; x = PLAINJS(); }
+  const e = new Engine(x, d, ctx.sampleRate, m => receive(m), o.places); post = m => e.message(m); node = ctx.createScriptProcessor(2048, 0, 2);
+  node.onaudioprocess = ({ outputBuffer: q }) => { const l = q.getChannelData(0), r = q.getChannelData(1); for (let i = 0; i < l.length; i += 128) e.fill(l, r, i, 128); };
+}
+async function start() {
+  if (!o) return; $('go').hidden = true; say('Loading'); let shot = null; const show1 = () => { draw(shot); shot = null; };
+  receive = m => {
+    if (m.phase == 8) { running = true; look0 = 0; say('Press SPACE to play'); live('drums'); live('look'); live('waves'); if (old) slots(); if (wanted) { const n = wanted; wanted = 0; setTimeout(() => load(n), 300); } jamshow(); }      // changes made while it was loading
+    if (m.io) { post({ drawn: 1 }); reading?.(m.io[0xA6] == 0x3E); if (!shot) requestAnimationFrame(show1); shot = m; if (m.jam) jamframe(m.jam); if (m.shapes && m.shapes.join() != shapes.join()) { shapes = m.shapes; waveuse(); } const i = (m.look - o.skins) / 25; if (running && i != look0) { look0 = i; if (i != now && LOOKS[i]) { now = i; paint(); } } }
+    if (m.phase == 99) { running = false; jamshow(); say('The program stopped: ' + m.text); }
+    if (m.disk) { disk = m.disk; songList(); touched = jamchanged = false; saved?.(); jamshow(); if (old) slots(); say(saveSongs() ? 'Song kept in this browser, and on your next DSK' : 'This browser would not keep the song. Save the DSK to keep it.'); } };
+  try {
+    audio(); const wasm = await bytes('wasm', '../play/acid90.wasm'), d = Disk.build(o, wants(), disk);
+    try { await inSoundThread(wasm, d); } catch { await inPage(wasm, d); }
+    node.connect(gain);
+  } catch (e) { say('This did not start: ' + e.message); }
+}
+let look0 = -1; const volume = () => { if (gain) gain.gain.value = ($('vol').value / 100) ** 2; };
+$('go').onclick = start; $('vol').oninput = volume;
+// ---- keys: row and column in the CoCo's keyboard ----
+const K = {}; ['@ABCDEFG', 'HIJKLMNO', 'PQRSTUVW'].forEach((r, i) => [...r].forEach((k, j) => K[k] = [i, j]));
+Object.assign(K, { X: [3, 0], Y: [3, 1], Z: [3, 2], UP: [3, 3], DOWN: [3, 4], LEFT: [3, 5], RIGHT: [3, 6], SPACE: [3, 7], '<': [5, 4], '>': [5, 6], '?': [5, 7], ENTER: [6, 0], CLEAR: [6, 1], CTRL: [6, 4], F1: [6, 5], F2: [6, 6] });
+for (let n = 1; n < 9; n++) K[n] = [4 + (n >> 3), n & 7];
+const send = (k, down) => post({ key: K[k], down });
+let press = (k, ctrl) => { if (ctx?.state == 'suspended') ctx.resume(); if (running && /^(Song|Press)/.test($('msg').textContent)) say(''); if (ctrl) { send('CTRL', 1); setTimeout(() => send(k, 1), 70); } else send(k, 1); };
+const release = (k, ctrl) => ctrl ? setTimeout(() => { send(k, 0); send('CTRL', 0); }, 150) : send(k, 0);
+const NAMED = { ' ': 'SPACE', ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'ENTER', F1: 'F1', F2: 'F2', ',': '<', '<': '<', '.': '>', '>': '>', '/': '?', '?': '?' };
+const down = new Map(), typing = t => t.matches?.('input:not([type=range]),textarea');
+addEventListener('keydown', e => { if (!running || e.altKey || e.metaKey || typing(e.target)) return; if (e.target.id == 'lanes' && /^(Arrow|Delete|Backspace)/.test(e.key)) return; const digit = /^(Digit|Numpad)([1-8])$/.exec(e.code), k = digit ? digit[2] : NAMED[e.key] || (/^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : '');
+  if (/^(SPACE|ENTER)$/.test(k) && e.target.closest?.('button,summary,a')) return;                       // someone who gets around with TAB
+  const ctrl = (e.ctrlKey || e.shiftKey) && (digit || /^[SRC]$/.test(k)); if (!k || e.ctrlKey && !ctrl || e.target.type == 'range' && /^(UP|DOWN|LEFT|RIGHT)$/.test(k)) return;
+  e.preventDefault(); if (e.repeat || down.has(e.code)) return; down.set(e.code, [k, ctrl]); press(k, ctrl); });
+addEventListener('keyup', e => { const d = down.get(e.code); if (d) { e.preventDefault(); down.delete(e.code); release(...d); } });
+addEventListener('blur', () => { for (const d of down.values()) release(...d); down.clear(); });
+document.addEventListener('click', e => { if (e.detail && !typing(e.target)) document.activeElement.blur(); });    // after a mouse click SPACE is for the machine again
+$('name').onkeydown = e => { if (e.key == 'Enter') e.target.blur(); };
+// ---- the jam: always the one in the machine, and every change goes straight back into it ----
+let bars = [], pick = { t: 0, a: 0, b: 0 }, past = [], future = [], clip = [], jamchanged = false, touched = false, saved = null, sounding = 0, state = 0, song = 0, current = [0, 0, 0], bank0 = 0, wide = 28;
+const TRACK = ['Bass', 'Acid', 'Drums', 'All tracks'], TOP = [32, 82, 132], label = p => 'ABCD'[p >> 3] + (p % 8 + 1), unsaved = () => running && (jamchanged || touched);
+const machinePress = press; press = (k, ctrl) => { machinePress(k, ctrl); if (!waiting && !/^([GHJKLP1-8?]|SPACE|UP|DOWN|LEFT|RIGHT|F1|F2|CTRL)$/.test(k) && !(ctrl && k == 'S')) touched = true; };
+function jamframe(j) {
+  const was = state + '.' + song; state = j.state; sounding = j.playing; song = j.song; current = j.cur;
+  if (j.list) { bars = Jam.read(j.list, j.count); past = []; future = []; jamchanged = false; pick = { t: 0, a: 0, b: 0 }; $('lanes').scrollLeft = 0; jamshow(); } else if (was != state + '.' + song) jamshow();
+  const h = $('head'); if (h) { h.hidden = state != 4; if (state == 4) { const x = j.step / 16 * wide, l = $('lanes'); h.style.left = x + 'px'; if (follow && (x < l.scrollLeft || x > l.scrollLeft + l.clientWidth - 40)) l.scrollLeft = x - 60; } else follow = true; }
+}
+let follow = true;
+function jamsend(from) { const w = Jam.write(bars); post({ live: { jam: { list: w.list || new Uint8Array(Jam.SIZE), count: bars.length ? w.count : 0, from } } }); }
+function change(f) {                                                     // f changes the bars, or says why not
+  if (!running || state == 1 || state == 2) return say('Stop recording first.'); const was = bars.map(Jam.copy), at = { ...pick }, no = f(); if (typeof no == 'string') { bars = was; pick = at; return say(no); }
+  const w = Jam.write(bars); if (bars.length > 4000 || w.used > Jam.MOST) { bars = was; pick = at; return say(`That needs ${w.used || 'too many'} changes, and a jam holds ${Jam.MOST}.`); }
+  past.push([was, at]); if (past.length > 100) past.shift(); future = []; jamchanged = true; jamsend(); jamshow();
+}
+const back = (from, into) => { const x = from.pop(); if (!x) return; into.push([bars, { ...pick }]); [bars, pick] = [x[0], { ...x[1] }]; jamchanged = true; jamsend(); jamshow(); };
+const chosen = () => pick.t == 3 ? [0, 1, 2] : [pick.t], voices = () => [[0], [1], [2, 3], [0, 1, 2, 3]][pick.t], range = () => Array.from({ length: pick.b - pick.a + 1 }, (_, i) => bars[pick.a + i]);
+function jamshow() {
+  const used = songs(disk || base), rec = state == 1 || state == 2, ready = running && !waiting;
+  $('jamtitle').textContent = running && song ? 'Jam of Song ' + song : 'Jam'; const w = Jam.write(bars), secs = 0;
+  $('jaminfo').textContent = running && bars.length ? `${count(bars.length, 'bar')}, ${w.used} of ${Jam.MOST} changes used` : '';
+  $('jamsongs').replaceChildren(...[1, 2, 3, 4].map(n => el('button', { textContent: 'Song ' + n, disabled: !ready || !used['SONG' + n], aria: { pressed: running && n == song }, onclick: () => { if (waiting || unsaved() && !confirm(`What you changed since you loaded or saved a song will be gone.\nLoad Song ${n}?`)) return; load(n, null); } })));
+  const none = !running || !bars.length || rec; $('jamnone').hidden = !none; $('jambody').hidden = none; $('jamnew').hidden = !running || rec;
+  $('jamwhy').textContent = !running ? 'Start the machine to see and change the jam of a song.' : rec ? 'Recording. The jam shows up here when you stop, with SHIFT and R.' : !song && used.SONG1 ? 'No jam here yet. The buttons on the right load a song with its jam, so try Song 1. Or record one with SHIFT and R while you play, or build one here.' : 'This song has no jam yet. Record one with SHIFT and R while you play, or build one here.';
+  if (none) return;
+  pick.a = Math.max(0, Math.min(pick.a, bars.length - 1)); pick.b = Math.max(pick.a, Math.min(pick.b, bars.length - 1));
+  wide = Math.max(18, Math.min(48, Math.floor(($('lanes').clientWidth || 900) / bars.length))); const s = $('strip'), out = [], p = looks[now]; s.style.width = bars.length * wide + 'px';
+  const every = [1, 2, 4, 8, 16].find(n => n * wide >= 44); for (let b = 0; b < bars.length; b += every) { const e = el('div', { className: 'bar', textContent: b + 1 }); e.style.left = b * wide + 'px'; out.push(e); }
+  for (const t of [0, 1, 2]) { const lane = el('div', { className: 'lane' }); lane.style.top = TOP[t] + 'px'; out.push(lane);
+    const key = b => b.p[t] + '.' + (t < 2 ? b.m[t] : b.m[2] + '' + b.m[3]) + (b.more.some(([, w]) => touches(w, t)) ? '.' + Math.random() : '');
+    for (let a = 0, z; a < bars.length; a = z) { const k = key(bars[a]); z = a + 1; while (z < bars.length && key(bars[z]) == k) z++;
+      const b = bars[a], off = '#34343a', c = t < 2 ? [b.m[t] ? off : css(p[7 + t])] : [b.m[2] ? off : css(p[9]), b.m[3] ? off : css(p[10])], first = t < 2 ? (b.m[t] ? '111' : p[7 + t]) : b.m[2] ? '111' : p[9], e = el('div', { className: 'clip', textContent: (z - a) * wide > 24 ? label(b.p[t]) + (k.includes('.0.') || b.more.some(([, w]) => touches(w, t)) ? ' *' : '') : '' });
+      e.style.cssText = `top:${TOP[t]}px;left:${a * wide}px;width:${(z - a) * wide}px;color:${light(first) > .3 ? '#0b0b0d' : '#f4f4ec'};background:${c.length > 1 ? `linear-gradient(${c[0]} 50%,${c[1]} 50%)` : c[0]}`; out.push(e); } }
+  const box = el('div', { id: 'pickbox' }), head = el('div', { id: 'head', hidden: state != 4 }); box.style.cssText = `left:${pick.a * wide}px;width:${(pick.b - pick.a + 1) * wide}px;top:${pick.t == 3 ? 0 : TOP[pick.t] - 3}px;height:${pick.t == 3 ? 178 : 50}px`; s.replaceChildren(...out, box, head);
+  const sel = range(), n = sel.length; $('picked').textContent = `${TRACK[pick.t]}, ${n == 1 ? 'bar ' + (pick.a + 1) : `bars ${pick.a + 1} to ${pick.b + 1}`}`;
+  const same = chosen().map(t => sel.every(b => b.p[t] == sel[0].p[t]) ? sel[0].p[t] : -1), one = same.every(v => v == same[0]) ? same[0] : -1; if (one >= 0 && !bankheld) bank0 = one >> 3;
+  $('banks').replaceChildren(el('span', { textContent: 'Pattern' }), ...[0, 1, 2, 3].map(i => el('button', { className: 'num', textContent: 'ABCD'[i], aria: { pressed: bank0 == i, label: 'Bank ' + 'ABCD'[i] }, onclick: () => { bank0 = i; bankheld = true; jamshow(); bankheld = false; } })), el('span'), ...Array.from({ length: 8 }, (_, i) => el('button', { className: 'num', textContent: i + 1, aria: { pressed: one == bank0 * 8 + i, label: 'Pattern ' + label(bank0 * 8 + i) }, onclick: () => change(() => { for (const b of range()) for (const t of chosen()) { b.p[t] = bank0 * 8 + i; b.more = b.more.filter(([, w]) => w > 127 || !touches(w, t)); } }) })));
+  $('mutes').replaceChildren(...(pick.t == 2 ? [[2, 'drums 1'], [3, 'drums 2']] : [[-1, '']]).map(([v, name]) => { const vs = v < 0 ? voices() : [v], off = sel.every(b => vs.every(v => b.m[v])); return el('button', { textContent: (off ? 'Unmute ' : 'Mute ') + name, onclick: () => change(() => { for (const b of range()) for (const v of vs) { b.m[v] = off ? 0 : 1; b.more = b.more.filter(([, w]) => w < 128 || (w >> 1 & 3) != v); } }) }); }));
+  $('undo').disabled = !past.length; $('redo').disabled = !future.length; $('paste').disabled = !clip.length; $('less').disabled = n == 1; $('longer').disabled = pick.b == bars.length - 1; $('cut').disabled = n == bars.length;
+  $('keepjam').hidden = !jamchanged; $('keepjam').textContent = 'Save in Song ' + (song || 1);
+}
+let bankheld = false; const touches = (w, t) => w < 96 ? w >> 5 == t : w < 128 || (t < 2 ? (w >> 1 & 3) == t : (w >> 1 & 3) > 1);
+const select = (t, a, b = a) => { pick = { t, a: Math.min(a, b), b: Math.max(a, b) }; follow = false; jamshow(); };
+{ const s = $('strip'), place = e => { const r = s.getBoundingClientRect(), y = e.clientY - r.top; return [y < 29 ? 3 : y < 79 ? 0 : y < 129 ? 1 : 2, Math.max(0, Math.min(bars.length - 1, Math.floor((e.clientX - r.left) / wide)))]; }; let from = null, moved = false, anchor = 0;
+  s.onpointerdown = e => { if (e.button) return; const [t, b] = place(e); if (e.pointerType == 'touch') { from = null; return; } e.preventDefault(); $('lanes').focus({ preventScroll: true }); s.setPointerCapture(e.pointerId); if (e.shiftKey) { from = [pick.t, pick.a]; return select(pick.t, pick.a, b); } from = [t, b]; select(t, b); };
+  s.onpointermove = e => { if (!from) return; const b = place(e)[1]; if (b != (from[1] == pick.a ? pick.b : pick.a)) select(from[0], from[1], b); }; s.onpointerup = s.onpointercancel = () => from = null;
+  s.onclick = e => { if (e.pointerType == 'touch') select(...place(e)); };
+  s.ondblclick = e => { const [t, b] = place(e); if (t == 3) return select(3, 0, bars.length - 1); const k = x => x.p[t] + '.' + (t < 2 ? x.m[t] : x.m.slice(2)); let a = b, z = b; while (a && k(bars[a - 1]) == k(bars[b])) a--; while (z < bars.length - 1 && k(bars[z + 1]) == k(bars[b])) z++; select(t, a, z); };
+  $('lanes').onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], u = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d && !u && !/^(Delete|Backspace)$/.test(e.key)) return; e.preventDefault(); if (d) { if (e.shiftKey) { if (pick.b + d >= pick.a) select(pick.t, pick.a, Math.min(bars.length - 1, pick.b + d)); } else select(pick.t, Math.max(0, Math.min(bars.length - 1, pick.a + d))); const x = pick[e.shiftKey ? 'b' : 'a'] * wide, l = $('lanes'); if (x < l.scrollLeft || x + wide > l.scrollLeft + l.clientWidth) l.scrollLeft = x - 60; } else if (u) { const order = [3, 0, 1, 2]; select(order[Math.max(0, Math.min(3, order.indexOf(pick.t) + u))], pick.a, pick.b); } else $('cut').click(); }; }
+$('less').onclick = () => select(pick.t, pick.a, Math.max(pick.a, pick.b - 1)); $('longer').onclick = () => select(pick.t, pick.a, Math.min(bars.length - 1, pick.b + 1));
+$('again').onclick = () => change(() => { const c = range().map(Jam.copy); bars.splice(pick.b + 1, 0, ...c); pick = { ...pick, a: pick.b + 1, b: pick.b + c.length }; });
+$('cut').onclick = () => change(() => { if (pick.b - pick.a + 1 == bars.length) return 'A jam needs at least one bar.'; bars.splice(pick.a, pick.b - pick.a + 1); pick.b = pick.a; });
+$('copy').onclick = () => { clip = range().map(Jam.copy); say(count(clip.length, 'bar') + ' copied, all tracks.'); jamshow(); };
+$('paste').onclick = () => change(() => { bars.splice(pick.b + 1, 0, ...clip.map(Jam.copy)); pick = { ...pick, a: pick.b + 1, b: pick.b + clip.length }; });
+$('undo').onclick = () => back(past, future); $('redo').onclick = () => back(future, past);
+$('jamnew').onclick = () => change(() => { bars = Array.from({ length: 8 }, () => ({ p: [...current], m: [0, 0, 0, 0], more: [] })); pick = { t: 0, a: 0, b: 0 }; });
+$('here').onclick = async () => { if (!running || waiting) return; follow = true; const on = state == 4; jamsend(pick.a); if (!on) await tap('P'); };
+$('keepjam').onclick = async () => { if (waiting) return; const n = song || 1; if (!song && songs(disk)['SONG' + n] && !confirm('Song 1 is in use. Replace it?')) return; waiting = n; let done = false; const wait = ms => new Promise(ok => { const t = setTimeout(ok, ms); saved = () => { done = true; clearTimeout(t); saved = null; ok(); }; });
+  press('S', true); await new Promise(ok => setTimeout(ok, 250)); release('S', true); await new Promise(ok => setTimeout(ok, 300)); await tap('' + n); await wait(1500); if (!done) { await tap('' + n); await wait(2500); } saved = null; waiting = 0; jamshow(); if (!done) say('The machine did not save it. Try SHIFT and S, then ' + n + '.'); };
+addEventListener('resize', () => jamshow());
+// ---- the same keys as buttons ----
+const GROUPS = [['Play', [['SPACE', 'Play, stop'], ['<,>', 'Slower, faster'], ['M', 'Mute'], ['C', 'Colours'], ['?', 'Help, credits']]],
+  ['Screens', [['G', 'Bass'], ['H', 'Acid'], ['J', 'Drums'], ['K', 'Mixer']]],
+  ['Patterns', [['1,2,3,4'], ['5,6,7,8'], ['CTRL', 'Then a number: this track only'], ['F1,F2', 'Bank'], ['V', 'Then a number: copy to it']]],
+  ['Notes', [['LEFT,DOWN,UP,RIGHT', 'Move, set'], ['ENTER', 'On, off'], ['O,A,S', 'Octave, accent, slide']]],
+  ['Sound of bass and acid', [['Z,X,N', 'Wave, range, wobble'], ['Q,W', 'Cutoff'], ['E,R', 'Resonance'], ['T,Y', 'Envelope'], ['U,I', 'Decay'], ['D,F', 'Accent']]],
+  ['Jams', [['REC', 'Record your pattern changes and mutes. Again: end it'], ['P', 'Play the jam']]],
+  ['Clear the notes', [['CLEAR', 'All 32 patterns and the jam. Again: this bank only. Then ENTER does it']]],
+  ['Songs', [['SAVE', 'Then 1 to 4'], ['L', 'Load, then 1 to 4']]]];
+const FACE = { LEFT: '←', DOWN: '↓', UP: '↑', RIGHT: '→' };
+$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h2>${h}</h2><div class="r">${l.map(([k, t]) => `<div class="p">${k.split(',').map(x => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(FACE[x] || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div></section>`).join('');
+let one = false; const setOne = v => { one = v; document.querySelector('[data-k=CTRL]').classList.toggle('on', v); };
+for (const b of document.querySelectorAll('.k')) { let was = null; const k = b.dataset.k, on = () => { if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : k == 'REC' ? ['R', true] : [k, one && /^[1-8SRC]$/.test(k)]; if (was[1]) setOne(false); press(...was); }, off = () => { if (was) release(...was); was = null; };
+  b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); on(); }; b.onpointerup = b.onpointercancel = off; b.oncontextmenu = e => e.preventDefault();
+  b.onclick = e => { if (!e.detail && running) { on(); setTimeout(off, 100); } }; }
+// ---- begin ----
+bytes('disk', '../disk/ACID90.DSK').then(d => { base = d; o = Disk.open(base); disk = base.slice(); looks = o.looks.map(l => [...l]); ours = songs(disk); try { kept = JSON.parse(localStorage.getItem(STORE) || '{}'); songs(disk, kept); } catch {} recall(); precall(); orecall(); show(); paint(); songList(); jamshow(); waveshow(); }).catch(e => say(e.message));
+}</script></body></html>

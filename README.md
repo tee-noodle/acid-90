@@ -10,11 +10,50 @@ No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
 
 **[Watch the demo on YouTube](https://www.youtube.com/watch?v=6py0u7U4nY0)** (55 seconds, recorded in a simulator running the real program)
 
-**[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/ACID90.DSK)** (version 1.1, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
+**[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/ACID90.DSK)** (version 1.1.1, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
+
+**New: [Acid-90 Studio](#acid-90-studio).** Your own drums, colours, waves and jams, and disks that only play your songs, all made in the browser.
+
+**New in 1.1.1:** song 1 comes with a 2 minute jam. Press L, 1, then P. The system check also finds the Orchestra-90 in VCC more often.
 
 **New in 1.1:** record a jam and play it back, clear all the notes, and start a blank song. Your old songs still load.
 
 **Have version 1.0?** Please get this one. Version 1.0 crashed on a real CoCo 3 with a Multi-Pak and an Orchestra-90, right after the smiley question.
+
+## Acid-90 Studio
+
+**[▶ Open the Studio in your browser](https://tee-noodle.github.io/acid-90/studio/)** and make an Acid-90 of your own. No CoCo and no install needed. The real program runs in the page, your changes go in while it plays, and at the end you get a disk for your CoCo.
+
+[![Acid-90 Studio](screenshots/studio.png)](https://tee-noodle.github.io/acid-90/studio/)
+
+- **Drums:** drop in your own samples, for all 8 drums.
+- **Colours:** 12 ready-made colour sets, or change one colour at a time.
+- **Waves:** two sliders, Bite and Fold, make your own tones for bass and acid.
+- **Jams:** build and fix your jam bar by bar, under the machine.
+- **ReBirth:** bring in your old ReBirth 2 songs (.rbs) as patterns and a jam. It is a starting point, not a copy of how they sounded: Acid-90 has two drum voices, and effects and most knob moves are left out.
+- **Edition name:** your disk shows it while loading.
+- **Save DSK** makes the disk, and **Open DSK** opens one to go on with.
+
+Your songs and changes stay in your browser. Save a disk to keep them safe.
+
+### A disk that only plays
+
+Got a few songs? The Player tab makes a disk that plays them one after another with their jams, over pictures that move with the music. Give it to your friends. Start it with `RUN"PLAYER"`.
+
+![The player disk](screenshots/player.png)
+
+- Three sets of pictures: The trip, Night shift and L33T.
+- Or make your own from any image: Echoes, Melt, Freeze or Bubbles.
+- Your own text scrolls by.
+- Room for about 13 to 18 songs, all with the same drums and waves.
+
+| Key in the player | Does |
+|---|---|
+| Left, right | Another song |
+| V, C | Another picture, other colours |
+| 1 to 4 | Mute |
+| R | Repeat |
+| SPACE | Pause, and go on. V and C still work |
 
 ## You need
 
@@ -23,15 +62,16 @@ No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
 - A disk drive or CoCo SDC, in a Multi-Pak together with the Orchestra-90.
 - An RGB monitor, a composite monitor or a TV.
 
-No hardware? [Play it in your browser](https://tee-noodle.github.io/acid-90/play/). It also runs in the VCC emulator: load the FD502 and Orchestra-90 modules in the Multi-Pak, leave the switch on the FD502, and set 512K.
+No hardware? [Play it in your browser](https://tee-noodle.github.io/acid-90/play/). It also runs in the VCC emulator: load the FD502 and Orchestra-90 modules in the Multi-Pak, leave the switch on the FD502, and set 512K. For the XRoar emulator, see [below](#in-the-xroar-emulator).
 
 ## Tested on
 
 | Machine | Notes |
 |---|---|
-| Real CoCo 3 | Version 1.1. 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
+| Real CoCo 3 | Version 1.1.1. 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
 | CoCo-FPGA (Cédric Beaudoin's device) | Version 1.0. Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
-| VCC emulator | Version 1.1, with the FD502 and Orchestra-90 modules |
+| VCC emulator | Version 1.1.1, with the FD502 and Orchestra-90 modules |
+| XRoar emulator | Version 1.1.1, on Windows, with the [settings file](#in-the-xroar-emulator) |
 
 Running it on something else? Open an issue and tell us how it went.
 
@@ -41,6 +81,34 @@ Running it on something else? Open an issue and tell us how it went.
 2. Type `RUN"ACID90"`
 3. Press the number of the smiley that is yellow. That sets the colours.
 4. Wait for the download and the cooking, then press SPACE.
+
+## In the XRoar emulator
+
+XRoar normally plugs in only the disk drive, so you get no sound. This small settings file plugs in the disk and the Orchestra-90 together, and starts a CoCo 3 with 512K and an RGB monitor.
+
+1. Get [XRoar](https://www.6809.org.uk/xroar/). You need your own ROM files for it: `coco3.rom`, `disk11.rom` and `orch90.rom`.
+2. Save [xroar.conf](https://github.com/tee-noodle/acid-90/raw/main/xroar/xroar.conf) in the same folder as `xroar.exe`. Or make a text file with that name, with this in it:
+
+   ```
+   default-machine coco3
+
+   machine coco3
+     ram 512
+     tv-input rgb
+     machine-cart acid90
+
+   cart acid90
+     cart-type mpi
+     mpi-load-cart 0=orch90
+     mpi-load-cart 3=rsdos
+     mpi-slot 3
+   ```
+
+   Have an `xroar.conf` already? Add these lines to the end of it.
+3. Start XRoar, press CTRL + 1 and pick `ACID90.DSK`.
+4. Type `RUN"ACID90"`. The check should say that it found the Orchestra-90.
+
+**CAPS LOCK is the CoCo's CTRL key in XRoar.** XRoar keeps the PC's CTRL key for itself, and CTRL + R resets the CoCo. So CAPS LOCK + S saves a song and CAPS LOCK + R records a jam. HOME is the CLEAR key.
 
 ## What it does
 
@@ -86,14 +154,16 @@ In the drums, use the arrows and ENTER. In the mixer, left and right pick a trac
 
 - A jam records which pattern plays when, for all tracks or one, and every mute. You can play along with it. It doesn't record sounds, volumes or tempo, and if you change a pattern later, the jam plays the changed one.
 - Saving a song saves everything, the jam too. The number at the bottom left is the song you last loaded or saved.
-- On a new disk, song 1 holds the starting patterns, so L then 1 brings them back until you save over it.
+- On a new disk, song 1 holds the starting patterns and a 2 minute jam. L then 1 brings them back until you save over it, and P plays the jam.
 - Songs from older versions load in 1.1. Songs from 1.1 load in 1.0.1, without their jam.
 - Songs are saved on the program disk, so keep a copy of the disk, and keep your old disk when you update.
 
 ## If something is wrong
 
 - **CRC ERROR or DISK ERROR while loading:** it tries again by itself. If it keeps happening, clean and reseat the disk controller, the SDC and its card. BREAK stops it.
-- **"Not found, maybe silent":** the program looks for the Orchestra-90's own ROM. A copy without that ROM can still make sound, so just carry on. VCC says it too when it doesn't find its ORCH90.ROM file.
+- **"Not sure, just try it":** the program looks for the Orchestra-90's own ROM. A copy without that ROM can still make sound, so just carry on.
+- **The disk is missing from the CoCo SDC's list:** take ( ) out of the file name. Browsers add a (1) when you save the same name twice, and the SDC doesn't show those files.
+- **`?SN ERROR IN 5`:** that is a CoCo 2. The program needs a CoCo 3. In an emulator, switch the machine to CoCo 3.
 - **No sound:** check the audio cables from the Orchestra-90.
 - **Wrong colours:** start again and pick the other smiley.
 

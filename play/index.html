@@ -31,11 +31,12 @@ label{display:flex;gap:8px;align-items:center}input{accent-color:var(--acid);wid
 .r{display:flex;flex-wrap:wrap;gap:6px 14px}.p{display:flex;gap:4px;align-items:center}.p span{color:var(--dim);font-size:14px;margin-left:4px}
 #msg{color:var(--acid);min-height:24px}
 footer{margin:26px 0 8px;color:var(--dim);font-size:15px;display:grid;gap:6px;max-width:70ch}
+.studio{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:6px;background:#ffe92e;color:#111;font-weight:600;text-decoration:none}
 </style></head><body><main>
 <header><h1>Acid-90 <small id="ver"></small></h1><p>An acid groovebox for the Tandy Color Computer 3, running in your browser.</p></header>
 <div id="set"><canvas id="c" width="640" height="192" role="img" aria-label="The Acid-90 screen"></canvas>
 <button id="go"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffe92e"/><ellipse cx="36" cy="38" rx="5.5" ry="11"/><ellipse cx="64" cy="38" rx="5.5" ry="11"/><path d="M22 58a29 29 0 0 0 56 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg><b>Click to start</b><span>Sound on. It takes about 15 seconds to load.</span></button></div>
-<div class="bar"><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label><button id="full">Full screen</button><button id="disk" hidden>Download disk with my songs</button><button id="again" hidden>Restart</button><p id="msg" role="status"></p></div>
+<div class="bar"><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label><button id="full">Full screen</button><button id="disk" hidden>Download disk with my songs</button><button id="again" hidden>Restart</button><a class="studio" href="../studio/">Open in Studio</a><p id="msg" role="status"></p></div>
 <div id="keys"></div>
 <footer><p>On a keyboard, hold SHIFT where the program says CTRL, because browsers keep CTRL with a number for themselves. So SHIFT and 1 to 8 changes only the track on screen, SHIFT and S saves, SHIFT and R records a jam, and SHIFT and C clears the notes.</p>
 <p>Songs you save stay in this browser. The downloaded disk has them too, and it runs on a real Color Computer 3.</p>

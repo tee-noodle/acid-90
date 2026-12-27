@@ -1,4 +1,4 @@
-ACID-90 VERSION 1.1
+ACID-90 VERSION 1.1.1
 by Tee Noodle, using Claude Opus 5.6
 
 A small acid groovebox for the Tandy Color Computer 3, inspired by ReBirth:
@@ -13,10 +13,11 @@ YOU NEED
 
 
 WHERE IT RUNS
-- VCC emulator: version 1.1.
+- VCC emulator: version 1.1.1.
+- XRoar emulator: version 1.1.1, with the settings file (see below).
 - CoCo-FPGA: version 1.0.
 - A real CoCo 3 with a 2-slot mini Multi-Pak, CoCo SDC and Orchestra-90:
-  version 1.1. Version 1.0 crashes there after the smiley question.
+  version 1.1.1. Version 1.0 crashes there after the smiley question.
 
 
 TO START
@@ -26,8 +27,12 @@ TO START
 4. Wait for the download and the cooking, then press SPACE.
 
 In the VCC emulator: Multi-Pak with the FD502 and Orchestra-90 modules, switch on
-the FD502, 512K. If the system check does not find the Orchestra-90 but you hear
-sound, all is well: VCC did not find its ORCH90.ROM file this time.
+the FD502, 512K.
+
+In the XRoar emulator: put the file xroar.conf from
+https://github.com/tee-noodle/acid-90 (folder xroar) next to xroar.exe. It plugs
+in the disk and the Orchestra-90 together. CAPS LOCK is the CoCo's CTRL key
+there: the PC's own CTRL + R resets the CoCo.
 
 
 THE KEYS (press ? in the program for this list)
@@ -72,7 +77,8 @@ you save over it.
 
 SONGS
 The program starts with some patterns of its own, A1 to A4. Song 1 has the same
-ones, so L 1 brings them back, until you save something else there.
+ones and a jam of 2 minutes: press L, 1, then P to hear it. L 1 brings it all
+back, until you save something else there.
 CTRL S, then 1 to 4, saves everything, the jam too. L, then 1 to 4, loads.
 If the slot has a song already it says REPLACE? Press the number again to
 replace it, or any other key to keep it. Loading replaces what you have now.
@@ -86,8 +92,9 @@ IF SOMETHING IS WRONG
 - CRC ERROR or DISK ERROR while loading: it tries again by itself. If it keeps
   happening, clean and reseat the disk controller, the SDC and its card.
   BREAK stops it.
-- "Not found, maybe silent": the program looks for the Orchestra-90's own ROM.
-  A copy without that ROM can still make sound, so just carry on.
+- "Orchestra-90: Not sure, just try it": the program looks for the ROM in the
+  cartridge and did not see it. Carry on: if you hear music, all is well.
+- ?SN ERROR IN 5: that is a CoCo 2. The program needs a CoCo 3.
 - No sound: check the audio cables from the Orchestra-90.
 - Wrong colours: start again and pick the other smiley.
 
