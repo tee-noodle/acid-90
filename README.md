@@ -24,6 +24,10 @@ No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
 
 **[▶ Open the Studio in your browser](https://tee-noodle.github.io/acid-90/studio/)** and make an Acid-90 of your own. No CoCo and no install needed. The real program runs in the page, your changes go in while it plays, and at the end you get a disk for your CoCo.
 
+[![Watch the Acid-90 Studio video on YouTube](screenshots/studio-video.png)](https://www.youtube.com/watch?v=G1k-qSCxciY)
+
+**[Watch the Studio video on YouTube](https://www.youtube.com/watch?v=G1k-qSCxciY)** (64 seconds, the CoCo 3 parts recorded in a simulator running the real program)
+
 [![Acid-90 Studio](screenshots/studio.png)](https://tee-noodle.github.io/acid-90/studio/)
 
 - **Drums:** drop in your own samples, for all 8 drums.
