@@ -22,7 +22,7 @@ canvas{display:block;width:100%;aspect-ratio:5/3;image-rendering:pixelated;backg
 #go svg{width:clamp(90px,20vw,190px)}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 20px}
 button.k,.bar button{min-height:44px;min-width:44px;padding:4px 12px;border:0;border-radius:7px;background:var(--key);color:var(--ink);font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
-.bar button{touch-action:manipulation}
+.p button{flex:none}.bar button{touch-action:manipulation}
 button.k:active,button.k.on{background:var(--acid);color:#111}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
 label{display:flex;gap:8px;align-items:center}input{accent-color:var(--acid);width:120px;height:44px}
@@ -36,7 +36,7 @@ footer{margin:26px 0 8px;color:var(--dim);font-size:15px;display:grid;gap:6px;ma
 <button id="go"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffe92e"/><ellipse cx="36" cy="38" rx="5.5" ry="11"/><ellipse cx="64" cy="38" rx="5.5" ry="11"/><path d="M22 58a29 29 0 0 0 56 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg><b>Click to start</b><span>Sound on. It takes about 15 seconds to load.</span></button></div>
 <div class="bar"><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label><button id="full">Full screen</button><button id="disk" hidden>Download disk with my songs</button><button id="again" hidden>Restart</button><p id="msg" role="status"></p></div>
 <div id="keys"></div>
-<footer><p>On a keyboard, hold SHIFT where the program says CTRL, because browsers keep CTRL with a number for themselves. So SHIFT and 1 to 8 changes only the track on screen, and SHIFT and S saves.</p>
+<footer><p>On a keyboard, hold SHIFT where the program says CTRL, because browsers keep CTRL with a number for themselves. So SHIFT and 1 to 8 changes only the track on screen, SHIFT and S saves, SHIFT and R records a jam, and SHIFT and C clears the notes.</p>
 <p>Songs you save stay in this browser. The downloaded disk has them too, and it runs on a real Color Computer 3.</p>
 <p>This runs the real Acid-90 disk in a simulator made for it. It contains no Tandy ROMs. By Tee Noodle, using Claude Opus 5.6. <a href="https://github.com/tee-noodle/acid-90">Project page and disk</a></p></footer>
 </main>
@@ -63,11 +63,12 @@ function songs(d, put) {                 // the sectors of SONG1.DAT to SONG4.DA
   for (let i = 0; i < 72; i++) { const e = sect(17, 3) + i * 32, name = String.fromCharCode(...d.subarray(e, e + 11)); if (!/^SONG[1-4]   DAT$/.test(name)) continue;
     const key = name.slice(0, 5), list = []; let q = d[e + 13], n = 0;
     while (q < 68 && n++ < 68) { const v = d[sect(17, 2) + q], t = (q >> 1) + (q >= 34), s = q & 1 ? 10 : 1; for (let j = 0; j < (v >= 0xC0 ? v & 15 : 9); j++) list.push(sect(t, s + j)); q = v; }
-    if (put?.[key]) { const b = Uint8Array.from(atob(put[key]), c => c.charCodeAt(0)); if (b.length == list.length * 256) list.forEach((o, j) => d.set(b.subarray(j * 256, j * 256 + 256), o)); }
+    if (put?.[key]) { const b = Uint8Array.from(atob(put[key]), c => c.charCodeAt(0)); // a song from an older version is shorter: the rest is empty
+      if (b.length <= list.length * 256) { const all = new Uint8Array(list.length * 256); all.set(b); list.forEach((o, j) => d.set(all.subarray(j * 256, j * 256 + 256), o)); } }
     else if (!put && d[list[0]] == 0x41 && d[list[0] + 1] == 0x39) got[key] = btoa(list.map(o => String.fromCharCode(...d.subarray(o, o + 256))).join('')); }
   return got; }
-let disk, node, ctx, gain, running = false;
-const bytes = (name, url) => window.INLINE ? Promise.resolve(Uint8Array.from(atob(INLINE[name]), c => c.charCodeAt(0))) : fetch(url).then(r => { if (!r.ok) throw Error(url + ' did not load'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+let disk, ours = {}, kept = {}, node, ctx, gain, running = false;
+const bytes = (name, url) => window.INLINE ? Promise.resolve(Uint8Array.from(atob(INLINE[name]), c => c.charCodeAt(0))) : fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(url + ' did not load'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
 const say = t => $('msg').textContent = t;
 let post = () => {}, receive;
 async function inSoundThread(wasm) {
@@ -89,11 +90,12 @@ async function start() {
     if (m.phase == 8) { running = true; say('Press SPACE to play'); $('disk').hidden = $('again').hidden = false; }
     if (m.io) { post({ drawn: 1 }); if (!shot) requestAnimationFrame(show); shot = m; }
     if (m.phase == 99) say('The program stopped: ' + m.text);
-    if (m.disk) { disk = m.disk; try { localStorage.setItem(STORE, JSON.stringify(songs(disk))); say('Song kept in this browser'); } catch { say('This browser would not keep the song. Download the disk to keep it.'); } } };
+    if (m.disk) { disk = m.disk; try { localStorage.setItem(STORE, JSON.stringify({ ...kept, ...Object.fromEntries(Object.entries(songs(disk)).filter(([k, v]) => v != ours[k])) })); say('Song kept in this browser'); } catch { say('This browser would not keep the song. Download the disk to keep it.'); } } };
   try {
     ctx = new (window.AudioContext || webkitAudioContext)({ latencyHint: 'interactive' }); ctx.resume();
     const [wasm, d] = await Promise.all([bytes('wasm', 'acid90.wasm'), bytes('disk', '../disk/ACID90.DSK')]); disk = d;
-    try { songs(disk, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch {}
+    ours = songs(disk);                                                  // songs that come with the disk are not the visitor's
+    try { kept = JSON.parse(localStorage.getItem(STORE) || '{}'); songs(disk, kept); } catch {}
     try { await inSoundThread(wasm); } catch { await inPage(wasm); }       // previews and the like often refuse the first
     gain = ctx.createGain(); volume(); node.connect(gain).connect(ctx.destination);
   } catch (e) { say('This did not start: ' + e.message); }
@@ -104,7 +106,7 @@ $('again').onclick = () => location.reload();
 $('disk').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([disk])); a.download = 'ACID90.DSK'; a.click(); };
 // ---- keys: row and column in the CoCo's keyboard ----
 const K = {}; ['@ABCDEFG', 'HIJKLMNO', 'PQRSTUVW'].forEach((r, i) => [...r].forEach((k, j) => K[k] = [i, j]));
-Object.assign(K, { X: [3, 0], Y: [3, 1], Z: [3, 2], UP: [3, 3], DOWN: [3, 4], LEFT: [3, 5], RIGHT: [3, 6], SPACE: [3, 7], '<': [5, 4], '>': [5, 6], '?': [5, 7], ENTER: [6, 0], CTRL: [6, 4], F1: [6, 5], F2: [6, 6] });
+Object.assign(K, { X: [3, 0], Y: [3, 1], Z: [3, 2], UP: [3, 3], DOWN: [3, 4], LEFT: [3, 5], RIGHT: [3, 6], SPACE: [3, 7], '<': [5, 4], '>': [5, 6], '?': [5, 7], ENTER: [6, 0], CLEAR: [6, 1], CTRL: [6, 4], F1: [6, 5], F2: [6, 6] });
 for (let n = 1; n < 9; n++) K[n] = [4 + (n >> 3), n & 7];
 const send = (k, down) => post({ key: K[k], down });
 const press = (k, ctrl) => { if (ctx?.state == 'suspended') ctx.resume(); if (running && /^(Song|Press)/.test($('msg').textContent)) say(''); if (ctrl) { send('CTRL', 1); setTimeout(() => send(k, 1), 70); } else send(k, 1); };
@@ -112,7 +114,7 @@ const release = (k, ctrl) => ctrl ? setTimeout(() => { send(k, 0); send('CTRL', 
 const NAMED = { ' ': 'SPACE', ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'ENTER', F1: 'F1', F2: 'F2', ',': '<', '<': '<', '.': '>', '>': '>', '/': '?', '?': '?' };
 const down = new Map();
 addEventListener('keydown', e => { if (!running || e.altKey || e.metaKey) return; const digit = /^(Digit|Numpad)([1-8])$/.exec(e.code), k = digit ? digit[2] : NAMED[e.key] || (/^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : '');
-  const ctrl = (e.ctrlKey || e.shiftKey) && (digit || k == 'S'); if (!k || e.ctrlKey && !ctrl || e.target.type == 'range' && /^(UP|DOWN|LEFT|RIGHT)$/.test(k)) return;
+  const ctrl = (e.ctrlKey || e.shiftKey) && (digit || /^[SRC]$/.test(k)); if (!k || e.ctrlKey && !ctrl || e.target.type == 'range' && /^(UP|DOWN|LEFT|RIGHT)$/.test(k)) return;
   e.preventDefault(); if (e.repeat || down.has(e.code)) return; down.set(e.code, [k, ctrl]); press(k, ctrl); });
 addEventListener('keyup', e => { const d = down.get(e.code); if (d) { e.preventDefault(); down.delete(e.code); release(...d); } });
 addEventListener('blur', () => { for (const d of down.values()) release(...d); down.clear(); });
@@ -123,11 +125,13 @@ const GROUPS = [['Play', [['SPACE', 'Play, stop'], ['<,>', 'Slower, faster'], ['
   ['Patterns', [['1,2,3,4'], ['5,6,7,8'], ['CTRL', 'Then a number: this track only'], ['F1,F2', 'Bank'], ['V', 'Then a number: copy to it']]],
   ['Notes', [['LEFT,DOWN,UP,RIGHT', 'Move, set'], ['ENTER', 'On, off'], ['O,A,S', 'Octave, accent, slide']]],
   ['Sound of bass and acid', [['Z,X,N', 'Wave, range, wobble'], ['Q,W', 'Cutoff'], ['E,R', 'Resonance'], ['T,Y', 'Envelope'], ['U,I', 'Decay'], ['D,F', 'Accent']]],
+  ['Jams', [['REC', 'Record your pattern changes and mutes. Again: end it'], ['P', 'Play the jam']]],
+  ['Clear the notes', [['CLEAR', 'All 32 patterns and the jam. Again: this bank only. Then ENTER does it']]],
   ['Songs', [['SAVE', 'Then 1 to 4'], ['L', 'Load, then 1 to 4']]]];
 const FACE = { LEFT: '←', DOWN: '↓', UP: '↑', RIGHT: '→' };
 $('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h2>${h}</h2><div class="r">${l.map(([k, t]) => `<div class="p">${k.split(',').map(x => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(FACE[x] || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div></section>`).join('');
 let one = false; const setOne = v => { one = v; document.querySelector('[data-k=CTRL]').classList.toggle('on', v); };
 for (const b of document.querySelectorAll('.k')) { let was = null; const k = b.dataset.k;
-  b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : [k, one && /^[1-8]$/.test(k)]; if (was[1] && k != 'SAVE') setOne(false); press(...was); };
+  b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : k == 'REC' ? ['R', true] : [k, one && /^[1-8SRC]$/.test(k)]; if (was[1]) setOne(false); press(...was); };
   b.onpointerup = b.onpointercancel = () => { if (was) release(...was); was = null; }; b.oncontextmenu = e => e.preventDefault(); }
 }</script></body></html>
