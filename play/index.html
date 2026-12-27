@@ -11,6 +11,7 @@ body{margin:0;background:#0b0b0d;color:var(--ink);font:16px/1.5 "Segoe UI",syste
 main{max-width:1040px;margin:auto;padding:16px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
 h1{font-size:34px;line-height:1.05;margin:0;color:var(--acid);font-weight:800}
+h1 small{font-size:20px;color:var(--ink);font-weight:600}
 h2{font-size:17px;margin:0 0 8px;color:var(--acid)}
 p{margin:0}a{color:var(--acid)}
 #set{position:relative;background:#000;padding:4.5% 5%;border-radius:10px}
@@ -31,7 +32,7 @@ label{display:flex;gap:8px;align-items:center}input{accent-color:var(--acid);wid
 #msg{color:var(--acid);min-height:24px}
 footer{margin:26px 0 8px;color:var(--dim);font-size:15px;display:grid;gap:6px;max-width:70ch}
 </style></head><body><main>
-<header><h1>Acid-90</h1><p>An acid groovebox for the Tandy Color Computer 3, running in your browser.</p></header>
+<header><h1>Acid-90 <small id="ver"></small></h1><p>An acid groovebox for the Tandy Color Computer 3, running in your browser.</p></header>
 <div id="set"><canvas id="c" width="640" height="192" role="img" aria-label="The Acid-90 screen"></canvas>
 <button id="go"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffe92e"/><ellipse cx="36" cy="38" rx="5.5" ry="11"/><ellipse cx="64" cy="38" rx="5.5" ry="11"/><path d="M22 58a29 29 0 0 0 56 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg><b>Click to start</b><span>Sound on. It takes about 15 seconds to load.</span></button></div>
 <div class="bar"><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label><button id="full">Full screen</button><button id="disk" hidden>Download disk with my songs</button><button id="again" hidden>Restart</button><p id="msg" role="status"></p></div>
@@ -69,6 +70,8 @@ function songs(d, put) {                 // the sectors of SONG1.DAT to SONG4.DA
   return got; }
 let disk, ours = {}, kept = {}, node, ctx, gain, running = false;
 const bytes = (name, url) => window.INLINE ? Promise.resolve(Uint8Array.from(atob(INLINE[name]), c => c.charCodeAt(0))) : fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(url + ' did not load'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+// fetched at once, to show which version it is. A second try when starting, should this one fail
+const getDisk = () => bytes('disk', '../disk/ACID90.DSK'); let early = getDisk().then(d => { const s = new TextDecoder('latin1').decode(d); $('ver').textContent = /VERSION (\d+(\.\d+)+)/.exec(s)?.[1] || ''; return d; }).catch(() => null);
 const say = t => $('msg').textContent = t;
 let post = () => {}, receive;
 async function inSoundThread(wasm) {
@@ -93,7 +96,7 @@ async function start() {
     if (m.disk) { disk = m.disk; try { localStorage.setItem(STORE, JSON.stringify({ ...kept, ...Object.fromEntries(Object.entries(songs(disk)).filter(([k, v]) => v != ours[k])) })); say('Song kept in this browser'); } catch { say('This browser would not keep the song. Download the disk to keep it.'); } } };
   try {
     ctx = new (window.AudioContext || webkitAudioContext)({ latencyHint: 'interactive' }); ctx.resume();
-    const [wasm, d] = await Promise.all([bytes('wasm', 'acid90.wasm'), bytes('disk', '../disk/ACID90.DSK')]); disk = d;
+    const [wasm, d] = await Promise.all([bytes('wasm', 'acid90.wasm'), early.then(d => d || getDisk())]); disk = d;
     ours = songs(disk);                                                  // songs that come with the disk are not the visitor's
     try { kept = JSON.parse(localStorage.getItem(STORE) || '{}'); songs(disk, kept); } catch {}
     try { await inSoundThread(wasm); } catch { await inPage(wasm); }       // previews and the like often refuse the first
