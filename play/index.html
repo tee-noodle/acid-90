@@ -28,7 +28,7 @@ button.k:active,button.k.on{background:var(--acid);color:#111}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
 label{display:flex;gap:8px;align-items:center}input{accent-color:var(--acid);width:120px;height:44px}
 #keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 28px}
-.r{display:flex;flex-wrap:wrap;gap:6px 14px}.p{display:flex;gap:4px;align-items:center}.p .k{flex:none}.p span{min-width:0;color:var(--dim);font-size:14px;margin-left:4px}
+#keys .ctrl{grid-column:1/-1;margin:0;color:var(--dim);font-size:14px}.r{display:flex;flex-wrap:wrap;gap:6px 14px}.p{display:flex;gap:4px;align-items:center}.p .k{flex:none}.p span{min-width:0;color:var(--dim);font-size:14px;margin-left:4px}
 #msg{color:var(--acid);min-height:24px}
 footer{margin:26px 0 8px;color:var(--dim);font-size:15px;display:grid;gap:6px;max-width:70ch}
 .studio{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:6px;background:#ffe92e;color:#111;font-weight:600;text-decoration:none}
@@ -126,14 +126,14 @@ document.addEventListener('click', e => { if (e.target.closest('button')) docume
 // ---- the same keys as buttons ----
 const GROUPS = [['Play', [['SPACE', 'Play, stop'], ['<,>', 'Slower, faster'], ['M', 'Mute'], ['C', 'Colours'], ['?', 'Help, credits']]],
   ['Screens', [['G', 'Bass'], ['H', 'Acid'], ['J', 'Drums'], ['K', 'Mixer']]],
-  ['Patterns', [['1,2,3,4'], ['5,6,7,8'], ['CTRL', 'Then a number: this track only'], ['F1,F2', 'Bank'], ['V', 'Then a number: copy to it']]],
+  ['Patterns', [['1,2,3,4'], ['5,6,7,8'], ['CTRL', 'Or SHIFT, with a number: this track only'], ['F1,F2', 'Bank'], ['V', 'Then a number: copy to it']]],
   ['Notes', [['LEFT,DOWN,UP,RIGHT', 'Move, set'], ['ENTER', 'On, off'], ['O,A,S', 'Octave, accent, slide']]],
   ['Sound of bass and acid', [['Z,X,N', 'Wave, range, wobble'], ['Q,W', 'Cutoff'], ['E,R', 'Resonance'], ['T,Y', 'Envelope'], ['U,I', 'Decay'], ['D,F', 'Accent']]],
-  ['Jams', [['REC', 'Record your pattern changes and mutes. Again: end it'], ['P', 'Play the jam']]],
-  ['Clear the notes', [['CLEAR', 'All 32 patterns and the jam. Again: this bank only. Then ENTER does it']]],
-  ['Songs', [['SAVE', 'Then 1 to 4'], ['L', 'Load, then 1 to 4']]]];
+  ['Jams', [['REC', 'Or SHIFT + R. Record your pattern changes and mutes. Again: end it'], ['P', 'Play the jam']]],
+  ['Clear the notes', [['CLEAR', 'Or SHIFT + C. All 32 patterns and the jam. Again: this bank only. Then ENTER does it']]],
+  ['Songs', [['SAVE', 'Or SHIFT + S. Then 1 to 4'], ['L', 'Load, then 1 to 4']]]];
 const FACE = { LEFT: '←', DOWN: '↓', UP: '↑', RIGHT: '→' };
-$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h2>${h}</h2><div class="r">${l.map(([k, t]) => `<div class="p">${k.split(',').map(x => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(FACE[x] || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div></section>`).join('');
+$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h2>${h}</h2><div class="r">${l.map(([k, t]) => `<div class="p">${k.split(',').map(x => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(FACE[x] || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div></section>`).join('') + '<p class="ctrl">SHIFT is for the keyboard here. On the CoCo it is CTRL: CTRL + R, C, S and 1 to 8.</p>';
 let one = false; const setOne = v => { one = v; document.querySelector('[data-k=CTRL]').classList.toggle('on', v); };
 for (const b of document.querySelectorAll('.k')) { let was = null; const k = b.dataset.k;
   b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : k == 'REC' ? ['R', true] : [k, one && /^[1-8SRC]$/.test(k)]; if (was[1]) setOne(false); press(...was); };
