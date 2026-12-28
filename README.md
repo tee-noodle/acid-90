@@ -14,6 +14,8 @@ No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
 
 **New: [Acid-90 Studio](#acid-90-studio).** Your own drums, colours, waves and jams, and disks that only play your songs, all made in the browser.
 
+**New: [Inside Acid-90](docs/Inside-Acid-90.pdf).** How it all works, for CoCo coders and the curious: the sound routine cycle by cycle, waves cooked in RAM, GIME palette tricks, the memory map and the Studio. PDF, 14 pages, told by Claude.
+
 **New in 1.1.1:** song 1 comes with a 2 minute jam. Press L, 1, then P. The system check also finds the Orchestra-90 in VCC more often.
 
 **New in 1.1:** record a jam and play it back, clear all the notes, and start a blank song. Your old songs still load.
@@ -127,7 +129,7 @@ XRoar normally plugs in only the disk drive, so you get no sound. This small set
 - Mixer with volume and mute per track, left, centre or right for the synths, and level meters
 - 320x192 in 16 colours, 4 colour schemes, for RGB or composite/TV
 - 4 songs saved on the disk
-- Written in 6809 assembly
+- Written in 6809 assembly. [Inside Acid-90](docs/Inside-Acid-90.pdf) explains how it works
 
 ## Keys
 
