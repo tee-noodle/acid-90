@@ -14,7 +14,7 @@ No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
 
 **New: [Acid-90 Studio](#acid-90-studio).** Your own drums, colours, waves and jams, and disks that only play your songs, all made in the browser.
 
-**New: [Inside Acid-90](docs/Inside-Acid-90.pdf).** How it all works, for CoCo coders and the curious: the sound routine cycle by cycle, waves cooked in RAM, GIME palette tricks, the memory map, a map of the code and the Studio. PDF, 15 pages, told by Claude.
+**New: [Inside Acid-90](docs/Inside-Acid-90.pdf).** How it all works, for CoCo coders and the curious: the sound routine cycle by cycle, waves cooked in RAM, GIME palette tricks, the memory map, maps of the code and the Studio. PDF, 16 pages, told by Claude.
 
 **New in 1.1.1:** song 1 comes with a 2 minute jam. Press L, 1, then P. The system check also finds the Orchestra-90 in VCC more often.
 
