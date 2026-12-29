@@ -1,4 +1,4 @@
-ACID-90 VERSION 1.1.1
+ACID-90 VERSION 1.2
 by Tee Noodle, using Claude Opus 5.6
 
 A small acid groovebox for the Tandy Color Computer 3, inspired by ReBirth:
@@ -13,11 +13,11 @@ YOU NEED
 
 
 WHERE IT RUNS
-- VCC emulator: version 1.1.1.
-- XRoar emulator: version 1.1.1, with the settings file (see below).
+- VCC emulator: version 1.2.
 - CoCo-FPGA: version 1.0.
 - A real CoCo 3 with a 2-slot mini Multi-Pak, CoCo SDC and Orchestra-90:
-  version 1.1.1. Version 1.0 crashes there after the smiley question.
+  version 1.2. Version 1.0 crashes there after the smiley question.
+- XRoar emulator: version 1.2, with the settings file (see below).
 
 
 TO START
@@ -38,6 +38,8 @@ there: the PC's own CTRL + R resets the CoCo.
 THE KEYS (press ? in the program for this list)
 SPACE      Play, stop
 < >        Slower, faster (no SHIFT needed)
+B          Swing: off, 1, 2, 3
+CTRL+Z     Undo the last clear, copy or note change, again: redo
 G H J K    Bass, acid, drums, mixer
 1 to 8     Play that pattern from the next bar. Twice: right now
 CTRL 1-8   The same, only for the track on screen
@@ -59,32 +61,40 @@ Mixer:     left and right pick a track, up and down its volume,
 
 JAMS
 CTRL R records what you play from the next bar on: every change of pattern, for
-all tracks or one, and every mute. If the music is stopped it starts it. CTRL R
-again, or SPACE, ends it on the nearest whole bar. If there is a jam already it
-says NEW JAM? Press CTRL R again to replace it.
+all tracks or one, every mute, every turn of the five knobs of BASS and ACID, and
+their wave, range and wobble (Z, X and N).
+If the music is stopped it starts it. CTRL R again, or SPACE, ends it on the
+nearest whole bar. If there is a jam already it says NEW JAM? Press CTRL R again
+to replace it.
 P plays the jam from the top and stops at the end. You can play along.
 A jam knows which pattern plays when, not what is in it: if you change a
-pattern later, the jam plays the changed one. Sounds, volumes and tempo are not
-recorded.
+pattern later, the jam plays the changed one. It starts with the wave, range and
+wobble it was recorded with. You can still change them while it plays: that lasts
+until the jam changes the same one. Volumes, tempo and swing are not recorded.
+There is room for about 160 turns of a knob and changes of wave, range or wobble
+together; after that it says KNOBFULL and the jam goes on without new ones.
 
 
 CLEAR THE NOTES
 CTRL C or the CLEAR key asks CLR ALL? for all 32 patterns and the jam. The same
 key again: only this bank. ENTER does it, any other key does not. Sounds, mixer
-and tempo stay. It can not be undone, but a saved song stays on the disk until
-you save over it.
+and tempo stay. CTRL Z brings the notes and the jam back, as long as you have not
+changed any notes, loaded a song or recorded a new jam since.
 
 
 SONGS
 The program starts with some patterns of its own, A1 to A4. Song 1 has the same
-ones and a jam of 2 minutes: press L, 1, then P to hear it. L 1 brings it all
-back, until you save something else there.
+ones and a jam of 2 minutes: press L, 1, then P to hear it. Song 2 is Cold Wire,
+a darkwave song with swing and moving knobs: L, 2, then P. They stay on the disk
+until you save something else there.
 CTRL S, then 1 to 4, saves everything, the jam too. L, then 1 to 4, loads.
 If the slot has a song already it says REPLACE? Press the number again to
 replace it, or any other key to keep it. Loading replaces what you have now.
 The bottom line shows which song you last loaded or saved.
 Loading an empty slot asks BLANK 1? (or 2, 3, 4). Press the number again for a
 song without notes there, or any other key to keep what you have.
+Songs from older versions load in 1.2. Version 1.1.1 can load songs from 1.2 and
+plays their jam without the knobs, sound changes and swing.
 Songs are on the program disk, so keep a copy of the disk.
 
 
@@ -94,9 +104,9 @@ IF SOMETHING IS WRONG
   BREAK stops it.
 - "Orchestra-90: Not sure, just try it": the program looks for the ROM in the
   cartridge and did not see it. Carry on: if you hear music, all is well.
-- ?SN ERROR IN 5: that is a CoCo 2. The program needs a CoCo 3.
 - No sound: check the audio cables from the Orchestra-90.
 - Wrong colours: start again and pick the other smiley.
 
 
-GREETZ TO HardcoreGunther and Gog
+GREETZ TO HardcoreGunther, Gog and Sporadic Mongoose,
+and to Craig, who found us 3 cycles
