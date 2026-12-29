@@ -118,24 +118,24 @@ const release = (k, ctrl) => ctrl ? setTimeout(() => { send(k, 0); send('CTRL', 
 const NAMED = { ' ': 'SPACE', ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'ENTER', F1: 'F1', F2: 'F2', ',': '<', '<': '<', '.': '>', '>': '>', '/': '?', '?': '?' };
 const down = new Map();
 addEventListener('keydown', e => { if (!running || e.altKey || e.metaKey) return; const digit = /^(Digit|Numpad)([1-8])$/.exec(e.code), k = digit ? digit[2] : NAMED[e.key] || (/^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : '');
-  const ctrl = (e.ctrlKey || e.shiftKey) && (digit || /^[SRC]$/.test(k)); if (!k || e.ctrlKey && !ctrl || e.target.type == 'range' && /^(UP|DOWN|LEFT|RIGHT)$/.test(k)) return;
+  const ctrl = (e.ctrlKey || e.shiftKey) && (digit || /^[SRCZ]$/.test(k)); if (!k || e.ctrlKey && !ctrl || e.target.type == 'range' && /^(UP|DOWN|LEFT|RIGHT)$/.test(k)) return;
   e.preventDefault(); if (e.repeat || down.has(e.code)) return; down.set(e.code, [k, ctrl]); press(k, ctrl); });
 addEventListener('keyup', e => { const d = down.get(e.code); if (d) { e.preventDefault(); down.delete(e.code); release(...d); } });
 addEventListener('blur', () => { for (const d of down.values()) release(...d); down.clear(); });
 document.addEventListener('click', e => { if (e.target.closest('button')) document.activeElement.blur(); });
 // ---- the same keys as buttons ----
-const GROUPS = [['Play', [['SPACE', 'Play, stop'], ['<,>', 'Slower, faster'], ['M', 'Mute'], ['C', 'Colours'], ['?', 'Help, credits']]],
+const GROUPS = [['Play', [['SPACE', 'Play, stop'], ['<,>', 'Slower, faster'], ['B', 'Swing'], ['M', 'Mute'], ['C', 'Colours'], ['?', 'Help, credits']]],
   ['Screens', [['G', 'Bass'], ['H', 'Acid'], ['J', 'Drums'], ['K', 'Mixer']]],
   ['Patterns', [['1,2,3,4'], ['5,6,7,8'], ['CTRL', 'Or SHIFT, with a number: this track only'], ['F1,F2', 'Bank'], ['V', 'Then a number: copy to it']]],
   ['Notes', [['LEFT,DOWN,UP,RIGHT', 'Move, set'], ['ENTER', 'On, off'], ['O,A,S', 'Octave, accent, slide']]],
   ['Sound of bass and acid', [['Z,X,N', 'Wave, range, wobble'], ['Q,W', 'Cutoff'], ['E,R', 'Resonance'], ['T,Y', 'Envelope'], ['U,I', 'Decay'], ['D,F', 'Accent']]],
   ['Jams', [['REC', 'Or SHIFT + R. Record your pattern changes and mutes. Again: end it'], ['P', 'Play the jam']]],
-  ['Clear the notes', [['CLEAR', 'Or SHIFT + C. All 32 patterns and the jam. Again: this bank only. Then ENTER does it']]],
+  ['Clear the notes', [['CLEAR', 'Or SHIFT + C. All 32 patterns and the jam. Again: this bank only. Then ENTER does it'], ['UNDO', 'Or SHIFT + Z. Takes back the last note change, copy or clear. Again: puts it back']]],
   ['Songs', [['SAVE', 'Or SHIFT + S. Then 1 to 4'], ['L', 'Load, then 1 to 4']]]];
 const FACE = { LEFT: '←', DOWN: '↓', UP: '↑', RIGHT: '→' };
-$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h2>${h}</h2><div class="r">${l.map(([k, t]) => `<div class="p">${k.split(',').map(x => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(FACE[x] || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div></section>`).join('') + '<p class="ctrl">SHIFT is for the keyboard here. On the CoCo it is CTRL: CTRL + R, C, S and 1 to 8.</p>';
+$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h2>${h}</h2><div class="r">${l.map(([k, t]) => `<div class="p">${k.split(',').map(x => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(FACE[x] || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div></section>`).join('') + '<p class="ctrl">SHIFT is for the keyboard here. On the CoCo it is CTRL: CTRL + R, C, S, Z and 1 to 8.</p>';
 let one = false; const setOne = v => { one = v; document.querySelector('[data-k=CTRL]').classList.toggle('on', v); };
 for (const b of document.querySelectorAll('.k')) { let was = null; const k = b.dataset.k;
-  b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : k == 'REC' ? ['R', true] : [k, one && /^[1-8SRC]$/.test(k)]; if (was[1]) setOne(false); press(...was); };
+  b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : k == 'REC' ? ['R', true] : k == 'UNDO' ? ['Z', true] : [k, one && /^[1-8SRCZ]$/.test(k)]; if (was[1]) setOne(false); press(...was); };
   b.onpointerup = b.onpointercancel = () => { if (was) release(...was); was = null; }; b.oncontextmenu = e => e.preventDefault(); }
 }</script></body></html>

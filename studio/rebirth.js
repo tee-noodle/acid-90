@@ -184,15 +184,28 @@ const Rebirth = (() => {
     }
 
     // ---- the song file: settings, patterns, jam ----
-    const f = new Uint8Array(4096), sum = (a, b) => { let v = 0; for (let i = a; i < b; i++) v += f[i]; return v; }, tempo = clamp(Math.round(s.tempo), 60, 200);
+    const f = new Uint8Array(4608), sum = (a, b) => { let v = 0; for (let i = a; i < b; i++) v += f[i]; return v; }, tempo = clamp(Math.round(s.tempo), 60, 200);
     f.set([0x41, 0x39, 1, 0]); let show = [0, 0, 0]; if (plays) { const seen = new Map(); for (let b = 0; b < n; b++) { const k = rows.map(r => r[b]).join(), x = [0, 1].filter(c => on[c][(from + b) * 16]).length * 4 + (table[2][rows[2][b]]?.data.some(Boolean) ? 4 : 0); seen.set(k, (seen.get(k) || 0) + 1 + x * 8); } show = [...seen].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number); } else show = table.map(t => Math.max(0, t.findIndex(Boolean)));
     const loudest = Math.max(1, sets[0].level, sets[1].level, ...[0, 1].map(u => on[2 + u].includes(1) ? median(channel(2 + u, 0), on[2 + u]) : 0)), volume = l => l ? l / loudest > .7 ? 3 : l / loudest > .4 ? 2 : 1 : 3, side = v => v < 32 ? 0 : v > 96 ? 2 : 1, beatLevel = Math.max(...[0, 1].map(u => on[2 + u].includes(1) ? median(channel(2 + u, 0), on[2 + u]) : 0));
     f.set([tempo, show[0] >> 3, look, ...show, 0, 0, 0, 0, volume(sets[0].level), volume(sets[1].level), volume(beatLevel), volume(beatLevel), side(sets[0].side), side(sets[1].side), ...sets.flatMap(x => [...x.knobs, x.wave, x.range, x.wobble])], 6);
     for (let t = 0; t < 3; t++) for (let p = 0; p < SLOTS; p++) f.set(table[t][p]?.data || (t < 2 ? new Uint8Array(32).fill(255, 0, 16) : new Uint8Array(32)), 256 + t * 1024 + p * 32);
     const total = sum(6, 3328); f[4] = total >> 8; f[5] = total;
     if (events.length) { events.forEach(([a, w], i) => f.set([a >> 8, a, w], 3334 + i * 3)); f.set([0x4A, 0x4D, 1, events.length], 3328); const j = total + events.length + sum(3334, 4096); f[3332] = j >> 8; f[3333] = j; }
+    // ---- the knobs' moves, as slides: straight lines, as close as fits in one jam ----
+    facts.slides = 0; const J = typeof Jam != 'undefined' ? Jam : require('./jam.js');
+    if (events.length) {
+      const long = n * 16, lines = [0, 1].flatMap(c => [3, 4, 5, 6, 7].map(k => { const v = knob(1 + c, k), o = []; let now = null; for (let q = 0; q < long; q++) { const i = from * 16 + q; if (on[c][i] || now == null) now = v[i] / 127 * 31; o.push(now); } const a = on[c].indexOf(1, from * 16) - from * 16; if (a > 0 && a < long) o.fill(o[a], 0, a); return o; }));
+      const fit = (v, most) => { const keep = new Set([0, long - 1]), todo = [[0, long - 1]]; while (todo.length) { const [a, b] = todo.pop(); let d = most, at = -1; for (let q = a + 1; q < b; q++) { const e = Math.abs(v[q] - v[a] - (v[b] - v[a]) * (q - a) / (b - a)); if (e > d) { d = e; at = q; } } if (at > 0) { keep.add(at); todo.push([a, at], [at, b]); } } return J.tidy([...keep].sort((a, b) => a - b).map(q => [q, clamp(Math.round(v[q]), 0, 31)])); };
+      const moves = lines.map(v => Math.max(...v) - Math.min(...v) >= 1), make = d => lines.map((v, k) => moves[k] ? fit(v, d) : null); let d = .7, w = J.writeKnobs(make(d), long);
+      while (!w.block) { if (d < 4) d *= 1.25; else { const l = make(d).map(x => x ? x.length : 0), k = l.indexOf(Math.max(...l)); moves[k] = false; facts.still = (facts.still || 0) + 1; } w = J.writeKnobs(make(d), long); }      // lines further off than that say nothing: the busiest knob stays where it was most of the time
+      if (w.block && w.used) { f.set(w.block, 4096); facts.slides = w.used; facts.rough = d; }
+    }
     facts.knobs = s.tracks.reduce((a, l, t) => a + l.filter(([p, c]) => p > 0 && !(t > 0 && t < 5 && c < 2) && !(t && t < 3 && c == 2)).length, 0);
     const swing = s.swing > 0 && [0, 1, 2, 3].some(c => on[c].includes(1) && place(c).ps.some((p, i) => p.swing && place(c).n.includes(i)));
+    // the shuffle: how much from 0 to 127, for the patterns that have it on. Here three strengths, for everything
+    if (swing) f[38] = s.swing < 43 ? 1 : s.swing < 86 ? 2 : 3;
+    const all16 = f.subarray(6, 3328).reduce((a, v) => a + v, 0) & 65535; f[4] = all16 >> 8; f[5] = all16;
+    if (events.length) { const j = all16 + f[3331] + sum(3334, 4096); f[3332] = j >> 8; f[3333] = j; if (facts.slides) { const k = (j & 65535) + f[4099] + sum(4102, 4608); f[4100] = k >> 8; f[4101] = k; } }
     const echo = [0, 1, 2, 3].some(c => on[c].includes(1) && s.delay[0] && median(channel(c, 2), on[c]) > 10);
     return { file: f, kit: sounds, tempo, report: { ...facts, plays, bars: n, all: whole, merged, eased, events: Math.max(0, events.length - 1), moved: !!sounds && sounds.some((d, i) => d && NATIVE[d.kind] != i), swing, echo, tempo: s.tempo, patterns: table.map(t => t.filter(Boolean).length), gone: [...gone].map(k => SOUNDS[k].label), swapped: [...swapped].map(k => SOUNDS[k].label + ' > ' + (sounds ? sounds[slotOf[k]].name : KIND[now[slotOf[k]].kind][0])), sets } };
   }

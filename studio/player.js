@@ -25,7 +25,7 @@ const Player = (() => {
   }
   function unlz(b, i = 0) { const o = []; for (let t; t = b[i++];) { if (t < 128) { while (t--) o.push(b[i++]); continue; } let l, f; if (t < 192) { l = (t & 63) + 3; f = b[i++] + 1; } else { l = (t & 63) + 4; f = b[i] << 8 | b[i + 1]; i += 2; } if (f > o.length) throw Error('This player disk is damaged'); while (l--) o.push(o[o.length - f]); } return [Uint8Array.from(o), i]; }
 
-  // ---- songs. A song file: 4096 bytes, see song.asm. The jam is at 3328: JM, 1, how many, sum, changes ----
+  // ---- songs. A song file: 4608 bytes, see song.asm. The jam is at 3328: JM, 1, how many, sum, changes. Its knobs at 4096: KN, 2, how many, sum, places at the start, slides, boxes at the start. Older ones end before that ----
   const sum = (b, from, to) => { let s = 0; for (let i = from; i < to; i++) s += b[i]; return s; };
   const good = b => b.length >= SONG && b[0] == 65 && b[1] == 57 && (sum(b, 6, SONG) & 65535) == D.word(b, 4);
   function events(b) {
@@ -34,9 +34,13 @@ const Player = (() => {
     let p = []; for (let i = 0; i < 32; i++) if ([0, 1].some(t => b.subarray(256 + t * 1024 + i * 32).subarray(0, 16).some(v => v != 255)) || b.subarray(2304 + i * 32).subarray(0, 32).some(v => v)) p.push(i);
     if (!p.length) p = [0]; const once = p, times = Math.ceil(4 / p.length); p = Array.from({ length: times }, () => once).flat();
     return [Uint8Array.from([...p.flatMap((v, i) => [...two(i * 64), 96 + v]), ...two(p.length * 64), 255]), false]; }
+  const right = (b, n = b[4099]) => b.length >= 4608 && b[4096] == 75 && b[4097] == 78 && (b[4098] == 1 || b[4098] == 2) && (D.word(b, 3332) + n + sum(b, 4102, 4608) & 65535) == D.word(b, 4100);
+  function knobs(b, jam) { if (jam && right(b)) { const k = b.slice(4096, 4608); if (k[2] < 2) { k[2] = 2; k[3] = Math.min(k[3], 163); k.fill(0, 505).fill(255, 506); } return k; } const k = new Uint8Array(512); k.set([75, 78, 2]); return k.fill(255, 6, 16).fill(255, 506); }      // else none moves
+  // the sums of a song's jam and knobs, after something in it was changed
+  const seal = f => { D.setWord(f, 4, sum(f, 6, SONG)); if (f[SONG] == 74) D.setWord(f, SONG + 4, D.word(f, 4) + f[SONG + 3] + sum(f, JAM, 4096)); if (f[4096] == 75) D.setWord(f, 4100, D.word(f, SONG + 4) + f[4099] + sum(f, 4102, 4608)); return f; };
   function squeeze(b) {                                                 // what one song needs on the disk, without its title
     if (!good(b)) throw Error('That song is damaged'); const [ev, jam] = events(b), steps = ev[ev.length - 3] << 8 | ev[ev.length - 2], secs = Math.round(steps * 15 / b[6]);
-    return { steps, secs, jam, packed: lz(Uint8Array.from([...b.subarray(0, SONG), 74, 77, 1, ev.length / 3, 0, 0, ...ev])) }; }
+    return { steps, secs, jam, packed: lz(Uint8Array.from([...b.subarray(0, SONG), 74, 77, 1, ev.length / 3, 0, 0, ...ev, ...Array(762 - ev.length).fill(0), ...knobs(b, jam)])) }; }
   const size = (list, text) => 6 + 2 * list.length + text.length + 1 + list.reduce((a, s) => a + s.title.length + 5 + s.packed.length, 0);
   function pack(list, text) {
     if (!list.length) throw Error('there is no song on it'); if (!text.replace(/\$/g, '')) throw Error('the scroller needs some text'); if (list.length > 255 || size(list, text) > ROOM) throw Error('the songs do not fit');
@@ -44,7 +48,7 @@ const Player = (() => {
     return Uint8Array.from([65, 80, 1, list.length, ...two(head), ...at, ...out]); }
   function open(d) {                                                    // the songs of a player disk, as song files, and its scroller
     const b = D.file(d, 'SONGS').body, text = i => { let s = ''; while (b[i]) s += String.fromCharCode(b[i++]); return s; }; if (b[0] != 65 || b[1] != 80 || b[2] != 1) throw Error('This player disk is not one the Studio knows');
-    return { text: text(D.word(b, 4)), songs: Array.from({ length: b[3] }, (_, i) => { const at = D.word(b, 6 + 2 * i), t = text(at), [u] = unlz(b, at + t.length + 5), f = new Uint8Array(4096); f.set(u.subarray(0, 4096)); D.setWord(f, SONG + 4, D.word(f, 4) + f[SONG + 3] + sum(f, JAM, 4096) & 65535); return { title: title(t), file: f }; }) }; }
+    return { text: text(D.word(b, 4)), songs: Array.from({ length: b[3] }, (_, i) => { const at = D.word(b, 6 + 2 * i), t = text(at), [u] = unlz(b, at + t.length + 5), f = new Uint8Array(4608); f.set(u.subarray(0, 4608)); return { title: title(t), file: seal(f) }; }) }; }
 
   function parts(d) {                                                   // and all the rest of it: drums, waves, pictures and what their colours do
     const c = D.file(d, 'PLAY1').body, t = D.tableAt(c), drum = [0, 1, 2].map(i => D.file(d, 'DRUM' + i).body), drums = Array.from({ length: 8 }, (_, i) => { const a = t + i * 6; return drum[c[a] - 0x22].slice(D.word(c, a + 1) - 0x6000, D.word(c, a + 3) - 0x6000); });
@@ -74,6 +78,6 @@ const Player = (() => {
   // ---- pictures on the page: 160 x 150, one byte each, two pixels of the same colour ----
   const pictures = look => { const [a, b] = look.files.map(raw), out = []; let i = 77; for (const f of [a, b]) { for (let k = 0; k < 2; k++) { const [p, n] = unlz(f, i); out.push(p.map(v => v & 15)); i = n; } i = 0; } return out; };
   const colours = (look, ramp, turn, hits = [0, 0, 0]) => ['000', ...[0, 1, 2, 3, 4, 5, 6, 7].map(c => look.ramps[ramp % look.ramps.length][c - turn & 7]), ...look.fixed, ...look.hits.map((h, i) => h[hits[i] ? 1 : 0])];
-  return { ROOM, TITLE, packs: data.packs, plain, title, good, squeeze, size, pack, open, parts, build, pictures, colours, lz, unlz, lzpic: b => unlz(b)[0].map(v => v & 15) };
+  return { ROOM, TITLE, packs: data.packs, plain, title, good, seal, squeeze, size, pack, open, parts, build, pictures, colours, lz, unlz, lzpic: b => unlz(b)[0].map(v => v & 15) };
 })();
 if (typeof module != 'undefined') module.exports = Player;
