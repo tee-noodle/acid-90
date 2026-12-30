@@ -25,8 +25,8 @@ header{display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap}header.w{padd
 #logo{width:582px;max-width:100%;height:auto;image-rendering:pixelated;display:block;grid-area:l}
 nav{margin-left:auto;display:flex;gap:28px}nav a{padding:10px 0}
 /* the shop counter */
-.shop{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-areas:"c l" "c d";grid-template-rows:auto 1fr;gap:20px 48px;align-items:start}.shop.w{padding-top:12px;padding-bottom:40px}
-.cart{grid-area:c;text-align:center;color:var(--grey)}.cart img{width:100%;margin-bottom:16px}
+.shop{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-areas:"c l" "c d" "t d";grid-template-rows:auto auto 1fr;gap:20px 48px;align-items:start}.shop.w{padding-top:12px;padding-bottom:40px}
+.cart{grid-area:c;text-align:center;color:var(--grey)}.cart img{width:100%;margin-bottom:12px}
 .deal{grid-area:d;background:var(--grey);color:#000;border:4px solid;border-color:#fff var(--dim) var(--dim) #fff;padding:24px 28px 28px}
 .deal h1{font-size:40px;line-height:44px;text-transform:uppercase;margin-bottom:12px}
 .price{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:20px 0}
@@ -45,7 +45,7 @@ button:active,.btn:active{border-color:var(--dim) #fff #fff var(--dim)}button[ar
 #steps i{height:16px;background:var(--dim)}#steps i.on{background:var(--k)}#steps i.now{background:#fff}
 section.w{padding-top:72px}h2{font-size:32px;line-height:36px;text-transform:uppercase;margin-bottom:16px}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:40px;align-items:center}.two.r{grid-template-columns:2fr 3fr}
-.fac{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;align-items:start;margin-bottom:24px}.fac p{margin-bottom:20px}.film{display:block;position:relative;border:4px solid var(--dim)}.film:hover{border-color:var(--acid)}.film span{position:absolute;left:0;top:0;background:#000;color:#fff;padding:6px 14px 9px}
+.tag{grid-area:t}.tag .btn{margin:12px 0}.real{background:var(--bass)}.fine{color:var(--grey)}.fac{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;align-items:start;margin-bottom:24px}.fac p{margin-bottom:20px}.film{display:block;position:relative;border:4px solid var(--dim)}.film:hover{border-color:var(--acid)}.film span{position:absolute;left:0;top:0;background:#000;color:#fff;padding:6px 14px 9px}
 .list li{padding:0 0 14px 28px;position:relative}.list li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--k)}
 .robot{height:0;padding-bottom:46.875%;overflow:hidden;position:relative}.robot img{position:absolute;left:0;top:0;width:100%;animation:punch 4.138s steps(1) infinite}
 @keyframes punch{50%{transform:translateY(-50%)}}
@@ -57,7 +57,7 @@ dialog h2{background:#000;color:#fff;margin:0;padding:12px 20px 14px;font-size:2
 .till dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin-bottom:14px}.till dd{text-align:right}
 .total{background:#000;color:var(--go);padding:12px 16px 14px;margin-bottom:14px;font-size:24px;line-height:30px}.total b{display:block;font-weight:400;font-size:40px;line-height:44px}
 .till p{margin-bottom:14px}.till .btn,.till button{width:100%;margin-top:8px}kbd{font:inherit;background:#000;color:var(--go);padding:2px 8px 4px}
-@media(max-width:999px){.fac{grid-template-columns:1fr}.shop,.two,.two.r{grid-template-columns:1fr;gap:24px}.shop{grid-template-areas:"l" "c" "d"}.cart img{width:min(260px,56vw);margin:0 auto 12px}.two.r>:first-child{order:2}}
+@media(max-width:999px){.fac{grid-template-columns:1fr}.shop,.two,.two.r{grid-template-columns:1fr;gap:24px}.shop{grid-template-rows:none;grid-template-areas:"l" "c" "d" "t"}.cart img{width:min(260px,56vw);margin:0 auto 12px}.two.r>:first-child{order:2}}
 @media(max-width:599px){.w{padding:0 16px}header.w{padding-top:12px;padding-bottom:12px}.nc{width:240px}nav{margin:0;gap:24px}.three{grid-template-columns:1fr}.deal{padding:16px}.deal h1{font-size:24px;line-height:28px}.price b{font-size:48px;line-height:48px}.price s{font-size:16px}.opt{grid-template-columns:1fr}.fat{font-size:24px;line-height:28px}h2{font-size:24px;line-height:28px}section.w{padding-top:56px}#steps{gap:2px}#steps i{height:12px}.spec{grid-template-columns:1fr;gap:0}.spec dd{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.robot img{animation:none}}
 </style></head><body>
@@ -66,7 +66,10 @@ dialog h2{background:#000;color:#fff;margin:0;padding:12px 20px 14px;font-size:2
 <main>
 <div class="w shop">
 <canvas id="logo" width="97" height="15" role="img" aria-label="Acid-90"></canvas>
-<figure class="cart"><img src="home/cartridge.webp" width="900" height="1186" alt="A cream cartridge with a brushed metal label: NoodleCorp Acid-90 Groovebox Synthesizer"><figcaption>Cartridge not included.<br>It doesn't exist. You get a disk image.</figcaption></figure>
+<figure class="cart"><img src="home/cartridge.webp" width="900" height="1186" alt="A cream cartridge with a brushed metal label: NoodleCorp Acid-90 Groovebox Synthesizer"><figcaption>You get a disk image, not a cartridge.</figcaption></figure>
+<div class="tag" id="label"><p>Want that label on your own Orchestra-90? It exists! Nathan of CoCo-Synthesis sells it in his own shop.</p>
+<a class="btn fat real" href="https://coco-synthesis.com/labels#acid90-label">Get the label<small>$6.00 of real money. You save 0%</small></a>
+<p class="fine">Label only. His page has the current price and the shipping.</p></div>
 <div class="deal">
 <h1>Groovebox Synthesizer for the Color Computer 3</h1>
 <p>Cat. no. 90-0303</p><p>Bass, acid and drums, in stereo through your Orchestra-90. By NoodleCorp, a company we made up.</p>
@@ -101,9 +104,9 @@ dialog h2{background:#000;color:#fff;margin:0;padding:12px 20px 14px;font-size:2
 <section class="w two r"><div><h2>What you need</h2><dl class="spec"><dt>Computer</dt><dd>CoCo 3 with 512K. The normal 6809 is fine.</dd><dt>Sound</dt><dd>Orchestra-90, or a card that works like one, in a Multi-Pak.</dd><dt>Disk</dt><dd>A disk drive or a CoCo SDC.</dd><dt>Or</dt><dd>VCC or XRoar. The <a href="https://github.com/tee-noodle/acid-90#readme">manual</a> tells you how.</dd></dl></div>
 <figure><img src="home/real.webp" width="900" height="770" loading="lazy" alt="Acid-90 on the monitor of a real CoCo 3"><figcaption style="color:var(--grey);margin-top:10px">Real CoCo 3, real monitor.</figcaption></figure></section>
 </main>
-<footer><div class="w"><ul><li><a href="https://github.com/tee-noodle/acid-90#readme">Manual and keys</a></li><li><a href="docs/Inside-Acid-90.pdf">How it works (PDF)</a></li><li><a href="https://github.com/tee-noodle/acid-90/releases">All versions</a></li><li><a href="https://github.com/tee-noodle/acid-90/issues">Complaints department</a></li></ul>
+<footer><div class="w"><ul><li><a href="https://github.com/tee-noodle/acid-90#readme">Manual and keys</a></li><li><a href="docs/Inside-Acid-90.pdf">How it works (PDF)</a></li><li><a href="https://github.com/tee-noodle/acid-90/releases">All versions</a></li><li><a href="https://coco-synthesis.com/labels#acid90-label">Labels by CoCo-Synthesis</a></li><li><a href="https://github.com/tee-noodle/acid-90/issues">Complaints department</a></li></ul>
 <p>Customer reviews: none. We could have made some up.</p>
-<p>By Tee Noodle, using Claude Opus 5.6. Inspired by ReBirth. NoodleCorp is a joke, Acid-90 is real, and it really is free.</p></div></footer>
+<p>By Tee Noodle, using Claude Opus 5.6. Inspired by ReBirth. NoodleCorp is a joke. Acid-90 is real, and it really is free. The label is real too, and it really is not.</p></div></footer>
 
 <dialog id="pay" aria-labelledby="payh"><h2 id="payh">Your cart</h2>
 <div class="till" id="t1"><dl><dt id="item"></dt><dd id="sum"></dd><dt>Discount, because we like you</dt><dd id="off"></dd><dt>Shipping, by internet</dt><dd>$0.00</dd><dt>Coupon NOODLES, 50% off the rest</dt><dd>-$0.00</dd><dt>Tax on nothing</dt><dd>$0.00</dd></dl>
