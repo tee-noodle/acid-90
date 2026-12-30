@@ -1,7 +1,7 @@
 // Runs Acid-90 and makes its sound, as in ../play/engine.js, and lets the Studio change drums and colours while it plays.
 class Engine {
   constructor(x, disk, rate, post, places) { this.x = x; this.post = post; this.places = places; this.todo = []; x._initialize?.(); new Uint8Array(x.memory.buffer).set(disk, x.diskmem()); x.start(rate); this.phase = this.start = -1; this.busy = this.wait = 0; }
-  message(m) { if (m.key) this.x.key(m.key[0], m.key[1], m.down); if (m.drawn) this.busy = 0; if (m.live) this.todo.push(m.live); if (m.disk) new Uint8Array(this.x.memory.buffer).set(m.disk, this.x.diskmem()); }
+  message(m) { if (m.hand && this.phase == 8) (this.hands ||= new Hands(this.x)).say(m.hand); if (m.key) this.x.key(m.key[0], m.key[1], m.down); if (m.drawn) this.busy = 0; if (m.live) this.todo.push(m.live); if (m.disk) new Uint8Array(this.x.memory.buffer).set(m.disk, this.x.diskmem()); }
   // the jam: its list is at $D800 in page 3. For a moment a short one is there instead, which brings everything up to date at once
   jam({ list, count, knobs, from }) {
     const { low, at, next } = this.jams(), playing = low[at.state] == 4; this.list = list; this.count = count; low[at.count] = count; this.room().set(list); if (this.places.jam.moves && knobs) { this.room().set(knobs, 0x300); this.turned = true; this.quiet = 0; } this.seen = this.sign();
@@ -52,11 +52,12 @@ class Engine {
   fill(left, right, from, n) {                                  // at most 128 samples at a time
     const x = this.x; if (this.todo.length && this.phase == 8 && new Uint8Array(x.memory.buffer, x.iomem(), 256)[0xA6] != 0x3E) this.live(this.todo.shift());   // not while it is at the disk
     if (this.catching || this.start >= 0) this.follow(); if (this.turned && this.phase == 8) this.turn();
+    if (this.hands && this.phase == 8) this.hands.tick();
     const due = x.render(n), b = x.memory.buffer;
     left.set(new Float32Array(b, x.left(), n), from); right.set(new Float32Array(b, x.right(), n), from);
     if (due && this.busy < 3) { const io = new Uint8Array(b, x.iomem(), 256).slice(), at = (io[0x9D] << 8 | io[0x9E]) * 8 & 0x7FFFF, len = io[0x98] & 128 ? 30720 : 3840, low = x.rammem() + 0x20 * 8192 + this.places.skin, r = new Uint8Array(b);
       const mem = new Uint8Array(b, x.rammem() + at, len).slice(); this.busy++; const m = { io, mem, look: r[low] << 8 | r[low + 1] }, ram = r.subarray(x.rammem());
-      if (this.phase == 8) { const { low, at } = this.jams(); m.shapes = this.places.shapes.map(a => ram[0x20 * 8192 + a]); m.jam = { playing: low[at.playing], state: low[at.state], step: low[at.time] << 8 | low[at.time + 1], song: low[at.song], cur: [...low.subarray(at.cur, at.cur + 3)], bpm: low[at.bpm], swing: at.swing ? low[at.swing] : null, places: at.moves ? [...Array.from({ length: 10 }, (_, k) => this.knob(k)), ...at.boxes].map(a => ram[0x20 * 8192 + a]) : null };
+      if (this.phase == 8) { const { low, at } = this.jams(); m.shapes = this.places.shapes.map(a => ram[0x20 * 8192 + a]); m.jam = { playing: low[at.playing], state: low[at.state], step: low[at.time] << 8 | low[at.time + 1], song: low[at.song], cur: [...low.subarray(at.cur, at.cur + 3)], bpm: low[at.bpm], bank: at.bank ? low[at.bank] & 3 : 0, mutes: [...low.subarray(at.mutes, at.mutes + 4)], swing: at.swing ? low[at.swing] : null, places: at.moves ? [...Array.from({ length: 10 }, (_, k) => this.knob(k)), ...at.boxes].map(a => ram[0x20 * 8192 + a]) : null };
         if (m.jam.state != 2 && !this.catching && this.start < 0 && io[0xA6] != 0x3E) { const s = this.sign(); if (s != this.seen) { this.seen = s; m.jam.list = this.room().slice(0, 762); m.jam.count = low[at.count]; m.jam.knobs = at.moves ? this.room().slice(0x300, 0x500) : null; } } }
       this.post(m); }
     const p = x.phasenow(); if (p != this.phase) { this.phase = p; let text = ''; if (p == 99) for (const c of new Uint8Array(b, x.message(), 119)) { if (!c) break; text += String.fromCharCode(c); } this.post({ phase: p, text }); }

@@ -4,7 +4,7 @@ A small acid groovebox for the Tandy Color Computer 3, in stereo through the Orc
 
 ## [▶ Play it now in your browser](https://tee-noodle.github.io/acid-90/play/)
 
-No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
+No CoCo needed. Click the smiley, wait about 15 seconds, then click PLAY on the screen or press SPACE. A mouse, a finger or a keyboard all work.
 
 [![Watch the Acid-90 1.2 video on YouTube](screenshots/video-1.2.png)](https://www.youtube.com/watch?v=pIsC2Ifsmmc)
 
@@ -17,6 +17,19 @@ No CoCo needed. Click the smiley, wait about 15 seconds, then press SPACE.
 The first video, from an earlier version: [Acid-90 demo](https://www.youtube.com/watch?v=6py0u7U4nY0) (55 seconds).
 
 **[Download the disk: ACID90.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/ACID90.DSK)** (version 1.2, or see [all releases](https://github.com/tee-noodle/acid-90/releases))
+
+## New: a new Studio, for mouse, touch and phone
+
+[![The new Acid-90 Studio](screenshots/studio.png)](https://tee-noodle.github.io/acid-90/studio/)
+
+- **Everything on one screen.** The machine, your drums, colours, waves and the jam timeline sit together, in the pixels and the colours of the CoCo program. Pick another colour set and the whole page changes with it.
+- **Click or tap the machine itself:** steps, sliders, patterns, tempo, mutes, PLAY. The keys still work, and the KEYS button lists them.
+- **On a phone** it has a layout of its own, with big buttons. Turn the phone sideways to jam.
+- **Full screen** gives the timeline more room. On a big screen you see the knobs of BASS and ACID together.
+- **ReBirth songs** now change wave and wobble during the song, closer to the original.
+- [The simple player page](https://tee-noodle.github.io/acid-90/play/) works with mouse and touch too.
+
+This is all in the browser. The disks are still version 1.2, and the songs and changes you had in the Studio are still there.
 
 ## New in 1.2: NOW WITH 100% MORE GIANT KILLER ROBOTS
 
@@ -38,27 +51,31 @@ Your old songs still load. Save a copy of your old disk first: your songs are in
 
 **[▶ Open the Studio in your browser](https://tee-noodle.github.io/acid-90/studio/)** and make an Acid-90 of your own. No CoCo and no install needed. The real program runs in the page, your changes go in while it plays, and at the end you get a disk for your CoCo.
 
-[![Watch the Acid-90 Studio video on YouTube](screenshots/studio-video.png)](https://www.youtube.com/watch?v=G1k-qSCxciY)
+[![Acid-90 Studio in full screen, with the knobs of bass and acid](screenshots/studio-full-screen.png)](https://tee-noodle.github.io/acid-90/studio/)
 
-*Click the picture for the first Studio video, 64 seconds. The CoCo 3 parts were recorded in a simulator running the real program.*
-
-[![Acid-90 Studio](screenshots/studio.png)](https://tee-noodle.github.io/acid-90/studio/)
+| On a phone | Sideways |
+|---|---|
+| <img src="screenshots/studio-phone.png" alt="The Studio on a phone" width="260"> | <img src="screenshots/studio-phone-sideways.png" alt="The Studio on a phone held sideways" width="520"> |
 
 - **Drums:** drop in your own samples, for all 8 drums.
 - **Colours:** 12 ready-made colour sets, or change one colour at a time.
 - **Waves:** two sliders, Bite and Fold, make your own tones for bass and acid.
-- **Jams:** build and fix your jam bar by bar, under the machine. The knobs are lines with dots you can drag, and waves, range and wobble are markers on the timeline.
+- **Jams:** build and fix your jam bar by bar, on the timeline under the machine. The knobs are lines with dots you can drag, and waves, range and wobble are markers on the timeline.
 - **Swing:** off, 1, 2 or 3.
 - **Ready-made songs:** Groove In and Cold Wire, to play with and to take apart.
 - **ReBirth:** bring in your old ReBirth 2 songs (.rbs) as patterns and a jam. It is a starting point, not a copy of how they sounded: Acid-90 has two drum voices, and effects are left out. Knob moves and shuffle come along as far as they fit.
 - **Edition name:** your disk shows it while loading.
-- **Save DSK** makes the disk, and **Open DSK** opens one to go on with.
+- **SAVE** makes the disk, and **OPEN** opens one to go on with.
 
 Your songs and changes stay in your browser. Save a disk to keep them safe.
 
+[![Watch the first Acid-90 Studio video on YouTube](screenshots/studio-video.png)](https://www.youtube.com/watch?v=G1k-qSCxciY)
+
+*Click the picture for the first Studio video, 64 seconds. It shows the look of an earlier version. The CoCo 3 parts were recorded in a simulator running the real program.*
+
 ### A disk that only plays
 
-Got a few songs? The Player tab makes a disk that plays them one after another with their jams, over pictures that move with the music. Give it to your friends. Start it with `RUN"PLAYER"`.
+Got a few songs? The SAVE window also makes a disk that plays them one after another with their jams, over pictures that move with the music. Give it to your friends. Start it with `RUN"PLAYER"`.
 
 **[Download a ready-made one: GOLGOTRK.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/GOLGOTRK.DSK)**. It plays Cold Wire and Groove In over the four Golgotrak pictures. Like Acid-90 it needs a CoCo 3 with 512K and an Orchestra-90. Type `RUN"PLAYER"` and watch. The first one, [NOODLEPL.DSK](https://github.com/tee-noodle/acid-90/raw/main/disk/NOODLEPL.DSK), is still there too: one song, made in the Studio.
 

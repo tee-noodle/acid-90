@@ -32,17 +32,20 @@ label{display:flex;gap:8px;align-items:center}input{accent-color:var(--acid);wid
 #msg{color:var(--acid);min-height:24px}
 footer{margin:26px 0 8px;color:var(--dim);font-size:15px;display:grid;gap:6px;max-width:70ch}
 .studio{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:6px;background:#ffe92e;color:#111;font-weight:600;text-decoration:none}
+#set.on{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 </style></head><body><main>
 <header><h1>Acid-90 <small id="ver"></small></h1><p>An acid groovebox for the Tandy Color Computer 3, running in your browser.</p></header>
 <div id="set"><canvas id="c" width="640" height="192" role="img" aria-label="The Acid-90 screen"></canvas>
 <button id="go"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffe92e"/><ellipse cx="36" cy="38" rx="5.5" ry="11"/><ellipse cx="64" cy="38" rx="5.5" ry="11"/><path d="M22 58a29 29 0 0 0 56 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg><b>Click to start</b><span>Sound on. It takes about 15 seconds to load.</span></button></div>
 <div class="bar"><label>Volume <input id="vol" type="range" min="0" max="100" value="70"></label><button id="full">Full screen</button><button id="disk" hidden>Download disk with my songs</button><button id="again" hidden>Restart</button><a class="studio" href="../studio/">Open in Studio</a><p id="msg" role="status"></p></div>
 <div id="keys"></div>
-<footer><p>On a keyboard, hold SHIFT where the program says CTRL, because browsers keep CTRL with a number for themselves. So SHIFT and 1 to 8 changes only the track on screen, SHIFT and S saves, SHIFT and R records a jam, and SHIFT and C clears the notes.</p>
+<footer><p>The screen works with a mouse or a finger. Click a step, a tab, a pattern or PLAY, and drag the sliders. A click on a note takes it away, and dragging it up or down changes it. The coloured bars at the bottom left mute. For the tempo, hold - or +, or drag it sideways. Hold a pattern number to change only the track on screen. With a mouse you can draw across the steps, and the right button wipes.</p>
+<p>On a keyboard, hold SHIFT where the program says CTRL, because browsers keep CTRL with a number for themselves. So SHIFT and 1 to 8 changes only the track on screen, SHIFT and S saves, SHIFT and R records a jam, and SHIFT and C clears the notes.</p>
 <p>Songs you save stay in this browser. The downloaded disk has them too, and it runs on a real Color Computer 3.</p>
 <p>This runs the real Acid-90 disk in a simulator made for it. It contains no Tandy ROMs. By Tee Noodle, using Claude Opus 5.6. <a href="https://github.com/tee-noodle/acid-90">Project page and disk</a></p></footer>
 </main>
-<script src="engine.js"></script>
+<script src="mouse.js?v=12c"></script>
+<script src="engine.js?v=12c"></script>
 <script>{
 const $ = id => document.getElementById(id), FONT = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDw8GBgAGAA2NgAAAAAAADY2fzZ/NjYADD4DHjAfDAAAYzMYDGZjABw2HG47M24ABgYDAAAAAAAYDAYGBgwYAAYMGBgYDAYAAGY8/zxmAAAADAw/DAwAAAAAAAAADAwGAAAAPwAAAAAAAAAAAAwMAGAwGAwGAwEAPmNze29nPgAMDgwMDAw/AB4zMBwGMz8AHjMwHDAzHgA4PDYzfzB4AD8DHzAwMx4AHAYDHzMzHgA/MzAYDAwMAB4zMx4zMx4AHjMzPjAYDgAADAwAAAwMAAAMDAAADAwGGAwGAwYMGAAAAD8AAD8AAAYMGDAYDAYAHjMwGAwADAA+Y3t7ewMeAAweMzM/MzMAP2ZmPmZmPwA8ZgMDA2Y8AB82ZmZmNh8Af0YWHhZGfwB/RhYeFgYPADxmAwNzZnwAMzMzPzMzMwAeDAwMDAweAHgwMDAzMx4AZ2Y2HjZmZwAPBgYGRmZ/AGN3f39rY2MAY2dve3NjYwAcNmNjYzYcAD9mZj4GBg8AHjMzMzseOAA/ZmY+NmZnAB4zBw44Mx4APy0MDAwMHgAzMzMzMzM/ADMzMzMzHgwAY2Nja393YwBjYzYcHDZjADMzMx4MDB4Af2MxGExmfwAeBgYGBgYeAAMGDBgwYEAAHhgYGBgYHgAIHDZjAAAAAAAAAAAAAAD/DAwYAAAAAAAAAB4wPjNuAAcGBj5mZjsAAAAeMwMzHgA4MDA+MzNuAAAAHjM/Ax4AHDYGDwYGDwAAAG4zMz4wHwcGNm5mZmcADAAODAwMHgAwADAwMDMzHgcGZjYeNmcADgwMDAwMHgAAADN/f2tjAAAAHzMzMzMAAAAeMzMzHgAAADtmZj4GDwAAbjMzPjB4AAA7bmYGDwAAAD4DHjAfAAgMPgwMLBgAAAAzMzMzbgAAADMzMx4MAAAAY2t/fzYAAABjNhw2YwAAADMzMz4wHwAAPxkMJj8AOAwMBwwMOAAYGBgAGBgYAAcMDDgMDAcAbjsAAAAAAAAAAAAAAAAAAA=='), c => c.charCodeAt(0));
 // ---- picture ----
@@ -76,8 +79,8 @@ const getDisk = () => bytes('disk', '../disk/ACID90.DSK'); let early = getDisk()
 const say = t => $('msg').textContent = t;
 let post = () => {}, receive;
 async function inSoundThread(wasm) {
-  const add = u => ctx.audioWorklet.addModule(u);
-  if (window.INLINE) { const code = $('engine').textContent; await add(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).catch(() => add('data:text/javascript;charset=utf-8,' + encodeURIComponent(code))); } else await add('engine.js');
+  const add = u => ctx.audioWorklet.addModule(u); if (!window.INLINE) await add('mouse.js?v=12c');
+  if (window.INLINE) { const code = $('engine').textContent; await add(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).catch(() => add('data:text/javascript;charset=utf-8,' + encodeURIComponent(code))); } else await add('engine.js?v=12c');
   new WebAssembly.Module(wasm);                                          // refused here means refused there
   node = new AudioWorkletNode(ctx, 'acid90', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm, disk } });
   node.port.onmessage = e => receive(e.data); node.onprocessorerror = () => say('The sound engine stopped. Reload the page to try again.'); post = m => node.port.postMessage(m);
@@ -91,8 +94,8 @@ async function start() {
   $('go').hidden = true; $('go').style.display = 'none'; say('Loading');
   let shot = null; const show = () => { draw(shot); shot = null; };
   receive = m => {
-    if (m.phase == 8) { running = true; say('Press SPACE to play'); $('disk').hidden = $('again').hidden = false; }
-    if (m.io) { post({ drawn: 1 }); if (!shot) requestAnimationFrame(show); shot = m; }
+    if (m.phase == 8) { running = true; $('set').classList.add('on'); say('Press SPACE, or click PLAY on the screen'); $('disk').hidden = $('again').hidden = false; }
+    if (m.io) { post({ drawn: 1 }); if (!shot) requestAnimationFrame(show); shot = m; shown = m.io; }
     if (m.phase == 99) say('The program stopped: ' + m.text);
     if (m.disk) { disk = m.disk; try { localStorage.setItem(STORE, JSON.stringify({ ...kept, ...Object.fromEntries(Object.entries(songs(disk)).filter(([k, v]) => v != ours[k])) })); say('Song kept in this browser'); } catch { say('This browser would not keep the song. Download the disk to keep it.'); } } };
   try {
@@ -104,7 +107,7 @@ async function start() {
     gain = ctx.createGain(); volume(); node.connect(gain).connect(ctx.destination);
   } catch (e) { say('This did not start: ' + e.message); }
 }
-const volume = () => { if (gain) gain.gain.value = ($('vol').value / 100) ** 2; };
+let shown = null, byhand = null; const volume = () => { if (gain) gain.gain.value = ($('vol').value / 100) ** 2; };
 $('go').onclick = start; $('vol').oninput = volume; $('full').onclick = () => ($('set').requestFullscreen || $('set').webkitRequestFullscreen)?.call($('set'));
 $('again').onclick = () => location.reload();
 $('disk').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([disk])); a.download = 'ACID90.DSK'; a.click(); };
@@ -113,8 +116,8 @@ const K = {}; ['@ABCDEFG', 'HIJKLMNO', 'PQRSTUVW'].forEach((r, i) => [...r].forE
 Object.assign(K, { X: [3, 0], Y: [3, 1], Z: [3, 2], UP: [3, 3], DOWN: [3, 4], LEFT: [3, 5], RIGHT: [3, 6], SPACE: [3, 7], '<': [5, 4], '>': [5, 6], '?': [5, 7], ENTER: [6, 0], CLEAR: [6, 1], CTRL: [6, 4], F1: [6, 5], F2: [6, 6] });
 for (let n = 1; n < 9; n++) K[n] = [4 + (n >> 3), n & 7];
 const send = (k, down) => post({ key: K[k], down });
-const press = (k, ctrl) => { if (ctx?.state == 'suspended') ctx.resume(); if (running && /^(Song|Press)/.test($('msg').textContent)) say(''); if (ctrl) { send('CTRL', 1); setTimeout(() => send(k, 1), 70); } else send(k, 1); };
-const release = (k, ctrl) => ctrl ? setTimeout(() => { send(k, 0); send('CTRL', 0); }, 150) : send(k, 0);
+const press = (k, ctrl) => { if (ctx?.state == 'suspended') ctx.resume(); if (running && /^(Song|Press)/.test($('msg').textContent)) say(''); if (ctrl) { send('CTRL', 1); setTimeout(() => send(k, 1), 70); } else if (!byhand?.hold(k)) send(k, 1); };
+const release = (k, ctrl) => byhand?.lift(k) ? 0 : ctrl ? setTimeout(() => { send(k, 0); send('CTRL', 0); }, 150) : send(k, 0);
 const NAMED = { ' ': 'SPACE', ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'ENTER', F1: 'F1', F2: 'F2', ',': '<', '<': '<', '.': '>', '>': '>', '/': '?', '?': '?' };
 const down = new Map();
 addEventListener('keydown', e => { if (!running || e.altKey || e.metaKey) return; const digit = /^(Digit|Numpad)([1-8])$/.exec(e.code), k = digit ? digit[2] : NAMED[e.key] || (/^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : '');
@@ -123,6 +126,8 @@ addEventListener('keydown', e => { if (!running || e.altKey || e.metaKey) return
 addEventListener('keyup', e => { const d = down.get(e.code); if (d) { e.preventDefault(); down.delete(e.code); release(...d); } });
 addEventListener('blur', () => { for (const d of down.values()) release(...d); down.clear(); });
 document.addEventListener('click', e => { if (e.target.closest('button')) document.activeElement.blur(); });
+// ---- mouse and touch on the picture ----
+byhand = Mouse.attach($('c'), { on: () => running, view: () => !shown || !(shown[0x98] & 128) ? -1 : shown[0x9D] >> 4 & 3, send: hand => { if (ctx?.state == 'suspended') ctx.resume(); if (/^(Song|Press)/.test($('msg').textContent)) say(''); post({ hand }); } });
 // ---- the same keys as buttons ----
 const GROUPS = [['Play', [['SPACE', 'Play, stop'], ['<,>', 'Slower, faster'], ['B', 'Swing'], ['M', 'Mute'], ['C', 'Colours'], ['?', 'Help, credits']]],
   ['Screens', [['G', 'Bass'], ['H', 'Acid'], ['J', 'Drums'], ['K', 'Mixer']]],

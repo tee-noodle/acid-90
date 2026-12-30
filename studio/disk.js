@@ -109,6 +109,7 @@ const Disk = (() => {
     const moves = kb[l + 5] == 0xBD ? 1 : 0, n = moves ? 3 : 0, time = jb[j] && jb[j + 4] == 0x85 ? 9 : 8, swing = vb[v0 + 15] == 1 ? word(vb, v0 + 16) : 0, bpm = word(vb, v0 - 17);
     if (moves && !swing) fail('the settings of a song');
     const jam = { state: jb[j + 1], time: jb[j + time], next: kb[l + 4], count: kb[l + 9 + n], cur: kb[l + 16 + n], mutes: mb[m + 4], song: sb[s + 4], playing: pb[p0 + (pb[p0 + 9] == 0xCC ? 17 : 12)], step: pb[p0 + 3], moves, knobs, boxes, swing, bpm };
+    try { const [bb, k] = one([[0x96, _, 0x4C, 0x84, 3, 0x97, _, 0x39]], 'the bank'); jam.bank = bb[k + 1]; } catch { jam.bank = 0; }      // the bank on the screen, for the phone's buttons
     // a page of memory, but no more than its file can hold. The last silence need not be on the disk: the program makes it
     const caps = drum.map((f, i) => Math.min(8192, f.granules.length * 2304 - 10 + GAP) - (i ? 0 : GAP));
     return { d, files: { code1, code2, boot, check, help, drum, wave }, waves: wave.map(f => f.body), skins, table, caps, drums, looks, places: { skin: code2.body[k + 1], end1: c[v1 + 3], end2: c[v2 + 6], play1: word(c, v1 + 13), play2: word(c, v3 + 5), jam, shapes } };

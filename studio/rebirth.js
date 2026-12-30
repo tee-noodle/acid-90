@@ -85,7 +85,7 @@ const Rebirth = (() => {
       return { n, at: Array.from(n, (p, q) => { if (starts.has(q) || q && p != n[q - 1] || !plays && !(q & 15)) from = q; return (q - from) % ps[p].length; }), ps }; };
     const median = (v, where) => { const l = []; for (let q = 0; q < size; q++) if (!where || where[q]) l.push(v[q]); return l.length ? l.sort((a, b) => a - b)[l.length >> 1] : v[0]; };
     const most = (v, where) => { let y = 0, n = 0; for (let q = 0; q < size; q++) if (!where || where[q]) { n++; if (v[q]) y++; } return n > 0 && y > n / 2; };
-    const facts = { notes: 0, folded: 0, tuned: 0, hits: 0, dropped: 0, swapped: 0, knobs: 0 };
+    const facts = { waves: 0, wobbles: 0, used: [], notes: 0, folded: 0, tuned: 0, hits: 0, dropped: 0, swapped: 0, knobs: 0 };
 
     // ---- bass and acid ----
     const on = [heard(0), heard(1), heard(2), heard(3)], parts = [], sets = [];
@@ -100,8 +100,11 @@ const Rebirth = (() => {
       parts.push(list);
       // a knob that moves a lot stands at its average, if that is brighter than where it was most of the time
       const mean = v => { let s = 0, n = 0; for (let q = 0; q < size; q++) if (on[c][q]) { s += v[q]; n++; } return n ? s / n : 0; };
+      // wave and wobble at every step: the pattern filter is TALK, distortion DIRTY. Turning a knob to and fro around the middle is no change
+      const [who, power, reso, much, dist, square] = [knob(0, 2), knob(7, 0), knob(7, 2), knob(7, 3), knob(6, 0), knob(1 + c, 8)], [send] = [channel(c, 3)], wave = new Uint8Array(size), wobble = new Uint8Array(size); let sharp = false, deep = false, seen = false;
+      for (let q = 0; q < size; q++) { if (!on[c][q]) { if (q) { wave[q] = wave[q - 1]; wobble[q] = wobble[q - 1]; } continue; } sharp = reso[q] >= (sharp ? 54 : 64); deep = much[q] >= (deep ? 18 : 24); const talks = who[q] == c + 1 && power[q] && sharp; wave[q] = talks ? 4 : send[q] && dist[q] ? 2 : square[q] ? 1 : 0; wobble[q] = talks && deep ? 2 : 0; if (!seen) { seen = true; wave.fill(wave[q], 0, q); wobble.fill(wobble[q], 0, q); } }
       const v = k => clamp(Math.round(Math.max(median(knob(1 + c, k), on[c]), k < 6 ? mean(knob(1 + c, k)) : 0) / 127 * 31), 0, 31), pcf = most(knob(0, 2).map((x, q) => x == c + 1 && knob(7, 0)[q]), on[c]), talk = pcf && median(knob(7, 2), on[c]) >= 64, dirt = most(channel(c, 3).map((x, q) => x && knob(6, 0)[q]), on[c]);
-      sets.push({ range, wave: talk ? 4 : dirt ? 2 : most(knob(1 + c, 8), on[c]) ? 1 : 0, wobble: talk && median(knob(7, 3), on[c]) >= 24 ? 2 : 0, knobs: [v(3), v(4), v(5), v(6), v(7)], level: on[c].includes(1) ? median(channel(c, 0), on[c]) : 0, side: median(channel(c, 1), on[c]) });
+      sets.push({ range, wave: talk ? 4 : dirt ? 2 : most(knob(1 + c, 8), on[c]) ? 1 : 0, wobble: talk && median(knob(7, 3), on[c]) >= 24 ? 2 : 0, line: [wave, wobble], knobs: [v(3), v(4), v(5), v(6), v(7)], level: on[c].includes(1) ? median(channel(c, 0), on[c]) : 0, side: median(channel(c, 1), on[c]) });
     }
 
     // ---- drums: every hit, then which eight sounds, then which voice plays which ----
@@ -194,18 +197,23 @@ const Rebirth = (() => {
     // ---- the knobs' moves, as slides: straight lines, as close as fits in one jam ----
     facts.slides = 0; const J = typeof Jam != 'undefined' ? Jam : require('./jam.js');
     if (events.length) {
+      // the waves and wobbles, as changes. Short ones go first when there are many: the knobs need room too. What is silent doesn't count
+      const runs = (v, c, long, least) => { let l = []; for (let q = 0; q < long; q++) { const i = from * 16 + q, p = l[l.length - 1]; if (!p || p.v != v[i]) l.push({ at: q, v: v[i], n: on[c][i] }); else p.n += on[c][i]; }
+        while (l.length > 1) { let k = 0; l.forEach((x, i) => { if (x.n < l[k].n) k = i; }); if (l[k].n >= least) break; if (k) l[k - 1].n += l[k].n; else { l[1].at = 0; l[1].n += l[0].n; } l.splice(k, 1); l = l.filter((x, i) => { const p = l[i - 1]; if (p && p.v == x.v) { x.n += p.n; x.at = p.at; p.gone = true; } return true; }).filter(x => !x.gone); } return l.map(x => [x.at, x.v]); };
+      const steady = long => { const kinds = [[0, 0, 0], [0, 2, 1], [1, 3, 0], [1, 5, 1]]; let least = 4, o; do { o = kinds.map(([c, , w]) => runs(sets[c].line[w], c, long, least)); least *= 2; } while (o.reduce((a, l) => a + l.length - 1, 0) > 48);
+        const m = Array(6).fill(null); kinds.forEach(([c, box, w], i) => { if (o[i].length > 1 || o[i][0][1] != (w ? sets[c].wobble : sets[c].wave)) m[box] = o[i]; }); facts.waves = [0, 3].reduce((a, b) => a + (m[b] ? m[b].length - 1 : 0), 0); facts.wobbles = [2, 5].reduce((a, b) => a + (m[b] ? m[b].length - 1 : 0), 0); facts.used = [0, 1].flatMap(c => m[c * 3] ? m[c * 3].map(x => x[1]) : [sets[c].wave]); return m; };
       const long = n * 16, lines = [0, 1].flatMap(c => [3, 4, 5, 6, 7].map(k => { const v = knob(1 + c, k), o = []; let now = null; for (let q = 0; q < long; q++) { const i = from * 16 + q; if (on[c][i] || now == null) now = v[i] / 127 * 31; o.push(now); } const a = on[c].indexOf(1, from * 16) - from * 16; if (a > 0 && a < long) o.fill(o[a], 0, a); return o; }));
       const fit = (v, most) => { const keep = new Set([0, long - 1]), todo = [[0, long - 1]]; while (todo.length) { const [a, b] = todo.pop(); let d = most, at = -1; for (let q = a + 1; q < b; q++) { const e = Math.abs(v[q] - v[a] - (v[b] - v[a]) * (q - a) / (b - a)); if (e > d) { d = e; at = q; } } if (at > 0) { keep.add(at); todo.push([a, at], [at, b]); } } return J.tidy([...keep].sort((a, b) => a - b).map(q => [q, clamp(Math.round(v[q]), 0, 31)])); };
-      const moves = lines.map(v => Math.max(...v) - Math.min(...v) >= 1), make = d => lines.map((v, k) => moves[k] ? fit(v, d) : null); let d = .7, w = J.writeKnobs(make(d), long);
-      while (!w.block) { if (d < 4) d *= 1.25; else { const l = make(d).map(x => x ? x.length : 0), k = l.indexOf(Math.max(...l)); moves[k] = false; facts.still = (facts.still || 0) + 1; } w = J.writeKnobs(make(d), long); }      // lines further off than that say nothing: the busiest knob stays where it was most of the time
-      if (w.block && w.used) { f.set(w.block, 4096); facts.slides = w.used; facts.rough = d; }
+      const moves = lines.map(v => Math.max(...v) - Math.min(...v) >= 1), boxes = steady(long), make = d => [...lines.map((v, k) => moves[k] ? fit(v, d) : null), ...boxes]; let d = .7, w = J.writeKnobs(make(d), long);
+      while (!w.block) { if (d < 4) d *= 1.25; else { const l = make(d).map(x => x ? x.length : 0), k = l.slice(0, 10).indexOf(Math.max(...l.slice(0, 10))); moves[k] = false; facts.still = (facts.still || 0) + 1; } w = J.writeKnobs(make(d), long); }      // lines further off than that say nothing: the busiest knob stays where it was most of the time
+      if (w.block && (w.used || boxes.some(Boolean))) { f.set(w.block, 4096); facts.block = true; facts.slides = w.used - facts.waves - facts.wobbles; facts.rough = d; }
     }
     facts.knobs = s.tracks.reduce((a, l, t) => a + l.filter(([p, c]) => p > 0 && !(t > 0 && t < 5 && c < 2) && !(t && t < 3 && c == 2)).length, 0);
     const swing = s.swing > 0 && [0, 1, 2, 3].some(c => on[c].includes(1) && place(c).ps.some((p, i) => p.swing && place(c).n.includes(i)));
     // the shuffle: how much from 0 to 127, for the patterns that have it on. Here three strengths, for everything
     if (swing) f[38] = s.swing < 43 ? 1 : s.swing < 86 ? 2 : 3;
     const all16 = f.subarray(6, 3328).reduce((a, v) => a + v, 0) & 65535; f[4] = all16 >> 8; f[5] = all16;
-    if (events.length) { const j = all16 + f[3331] + sum(3334, 4096); f[3332] = j >> 8; f[3333] = j; if (facts.slides) { const k = (j & 65535) + f[4099] + sum(4102, 4608); f[4100] = k >> 8; f[4101] = k; } }
+    if (events.length) { const j = all16 + f[3331] + sum(3334, 4096); f[3332] = j >> 8; f[3333] = j; if (facts.block) { const k = (j & 65535) + f[4099] + sum(4102, 4608); f[4100] = k >> 8; f[4101] = k; } }
     const echo = [0, 1, 2, 3].some(c => on[c].includes(1) && s.delay[0] && median(channel(c, 2), on[c]) > 10);
     return { file: f, kit: sounds, tempo, report: { ...facts, plays, bars: n, all: whole, merged, eased, events: Math.max(0, events.length - 1), moved: !!sounds && sounds.some((d, i) => d && NATIVE[d.kind] != i), swing, echo, tempo: s.tempo, patterns: table.map(t => t.filter(Boolean).length), gone: [...gone].map(k => SOUNDS[k].label), swapped: [...swapped].map(k => SOUNDS[k].label + ' > ' + (sounds ? sounds[slotOf[k]].name : KIND[now[slotOf[k]].kind][0])), sets } };
   }
