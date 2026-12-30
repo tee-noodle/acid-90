@@ -99,7 +99,7 @@ Got a few songs? The SAVE window also makes a disk that plays them one after ano
 ## You need
 
 - A CoCo 3 with 512K. The normal 6809 is fine.
-- An Orchestra-90 for the sound. Without one everything works, but silently.
+- An Orchestra-90 for the sound, or a compatible card like the [CoCoDAC-16](https://thezippsterzone.com/mpis-coco-sdc-etc/). Without one everything works, but silently.
 - A disk drive or CoCo SDC, in a Multi-Pak together with the Orchestra-90.
 - An RGB monitor, a composite monitor or a TV.
 
@@ -110,6 +110,7 @@ No hardware? [Play it in your browser](https://tee-noodle.github.io/acid-90/play
 | Machine | Notes |
 |---|---|
 | Real CoCo 3 | Version 1.2. 512K, stock 6809, CoCo SDC and a real Orchestra-90 in a Multi-Pak |
+| [CoCoDAC-16](https://thezippsterzone.com/mpis-coco-sdc-etc/) | A modern card by Zippster that works like an Orchestra-90. Acid-90 found it as an Orchestra-90 and played perfectly. Tested by Exile In Paradise, thank you! |
 | CoCo-FPGA (Cédric Beaudoin's device) | Version 1.0. Worked right away. Its firmware seems to have Orchestra-90 support on by default. |
 | VCC emulator | Version 1.2, with the FD502 and Orchestra-90 modules |
 | XRoar emulator | Version 1.2 on Linux, 1.1.1 on Windows, with the [settings file](#in-the-xroar-emulator) |
