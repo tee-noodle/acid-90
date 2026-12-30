@@ -78,6 +78,6 @@ const Player = (() => {
   // ---- pictures on the page: 160 x 150, one byte each, two pixels of the same colour ----
   const pictures = look => { const [a, b] = look.files.map(raw), out = []; let i = 77; for (const f of [a, b]) { for (let k = 0; k < 2; k++) { const [p, n] = unlz(f, i); out.push(p.map(v => v & 15)); i = n; } i = 0; } return out; };
   const colours = (look, ramp, turn, hits = [0, 0, 0]) => ['000', ...[0, 1, 2, 3, 4, 5, 6, 7].map(c => look.ramps[ramp % look.ramps.length][c - turn & 7]), ...look.fixed, ...look.hits.map((h, i) => h[hits[i] ? 1 : 0])];
-  return { ROOM, TITLE, packs: data.packs, plain, title, good, seal, squeeze, size, pack, open, parts, build, pictures, colours, lz, unlz, lzpic: b => unlz(b)[0].map(v => v & 15) };
+  return { ROOM, TITLE, packs: data.packs, plain, title, good, events, seal, squeeze, size, pack, open, parts, build, pictures, colours, lz, unlz, lzpic: b => unlz(b)[0].map(v => v & 15) };
 })();
 if (typeof module != 'undefined') module.exports = Player;

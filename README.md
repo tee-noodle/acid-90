@@ -26,6 +26,7 @@ The first video, from an earlier version: [Acid-90 demo](https://www.youtube.com
 - **Click or tap the machine itself:** steps, sliders, patterns, tempo, mutes, PLAY. The keys still work, and the KEYS button lists them.
 - **On a phone** it has a layout of its own, with big buttons. Turn the phone sideways to jam.
 - **Full screen** gives the timeline more room. On a big screen you see the knobs of BASS and ACID together.
+- **Save a jam as MP3 or WAV.** The SAVE window makes a sound file of any of your songs, much faster than it plays. No CoCo needed to share your music.
 - **ReBirth songs** now change wave and wobble during the song, closer to the original.
 - [The simple player page](https://tee-noodle.github.io/acid-90/play/) works with mouse and touch too.
 
@@ -65,7 +66,7 @@ Your old songs still load. Save a copy of your old disk first: your songs are in
 - **Ready-made songs:** Groove In and Cold Wire, to play with and to take apart.
 - **ReBirth:** bring in your old ReBirth 2 songs (.rbs) as patterns and a jam. It is a starting point, not a copy of how they sounded: Acid-90 has two drum voices, and effects are left out. Knob moves and shuffle come along as far as they fit.
 - **Edition name:** your disk shows it while loading.
-- **SAVE** makes the disk, and **OPEN** opens one to go on with.
+- **SAVE** makes the disk, or an MP3 or WAV of a jam, and **OPEN** opens a disk to go on with. MP3 files are made with [LAME](https://lame.sourceforge.io) ([license](studio/lame-license.txt)).
 
 Your songs and changes stay in your browser. Save a disk to keep them safe.
 
