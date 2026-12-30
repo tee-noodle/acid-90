@@ -94,17 +94,17 @@ dialog.one{display:none;position:fixed}dialog.one[open]{display:grid;grid-templa
 <input type="file" id="pfile" accept=".dsk" hidden>
 <input type="file" id="rbsfile" accept=".rbs" hidden>
 <input type="file" id="file" accept="audio/*,.wav,.aif,.aiff,.flac" multiple hidden>
-<script src="disk.js?v=12d"></script>
-<script src="rebirth.js?v=12d"></script>
-<script src="jam.js?v=12d"></script>
-<script src="waves.js?v=12d"></script>
-<script src="player-data.js?v=12d"></script>
-<script src="player.js?v=12d"></script>
-<script src="tracks.js?v=12d"></script>
-<script src="own.js?v=12d"></script>
-<script src="sound.js?v=12d"></script>
-<script src="../play/mouse.js?v=12d"></script>
-<script src="engine.js?v=12d"></script>
+<script src="disk.js?v=12e"></script>
+<script src="rebirth.js?v=12e"></script>
+<script src="jam.js?v=12e"></script>
+<script src="waves.js?v=12e"></script>
+<script src="player-data.js?v=12e"></script>
+<script src="player.js?v=12e"></script>
+<script src="tracks.js?v=12e"></script>
+<script src="own.js?v=12e"></script>
+<script src="sound.js?v=12e"></script>
+<script src="../play/mouse.js?v=12e"></script>
+<script src="engine.js?v=12e"></script>
 <script>{
 const $ = id => document.getElementById(id), el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); for (const k in o.aria || {}) e.setAttribute('aria-' + k, o.aria[k]); e.append(...kids); return e; };
 const FONT = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDw8GBgAGAA2NgAAAAAAADY2fzZ/NjYADD4DHjAfDAAAYzMYDGZjABw2HG47M24ABgYDAAAAAAAYDAYGBgwYAAYMGBgYDAYAAGY8/zxmAAAADAw/DAwAAAAAAAAADAwGAAAAPwAAAAAAAAAAAAwMAGAwGAwGAwEAPmNze29nPgAMDgwMDAw/AB4zMBwGMz8AHjMwHDAzHgA4PDYzfzB4AD8DHzAwMx4AHAYDHzMzHgA/MzAYDAwMAB4zMx4zMx4AHjMzPjAYDgAADAwAAAwMAAAMDAAADAwGGAwGAwYMGAAAAD8AAD8AAAYMGDAYDAYAHjMwGAwADAA+Y3t7ewMeAAweMzM/MzMAP2ZmPmZmPwA8ZgMDA2Y8AB82ZmZmNh8Af0YWHhZGfwB/RhYeFgYPADxmAwNzZnwAMzMzPzMzMwAeDAwMDAweAHgwMDAzMx4AZ2Y2HjZmZwAPBgYGRmZ/AGN3f39rY2MAY2dve3NjYwAcNmNjYzYcAD9mZj4GBg8AHjMzMzseOAA/ZmY+NmZnAB4zBw44Mx4APy0MDAwMHgAzMzMzMzM/ADMzMzMzHgwAY2Nja393YwBjYzYcHDZjADMzMx4MDB4Af2MxGExmfwAeBgYGBgYeAAMGDBgwYEAAHhgYGBgYHgAIHDZjAAAAAAAAAAAAAAD/DAwYAAAAAAAAAB4wPjNuAAcGBj5mZjsAAAAeMwMzHgA4MDA+MzNuAAAAHjM/Ax4AHDYGDwYGDwAAAG4zMz4wHwcGNm5mZmcADAAODAwMHgAwADAwMDMzHgcGZjYeNmcADgwMDAwMHgAAADN/f2tjAAAAHzMzMzMAAAAeMzMzHgAAADtmZj4GDwAAbjMzPjB4AAA7bmYGDwAAAD4DHjAfAAgMPgwMLBgAAAAzMzMzbgAAADMzMx4MAAAAY2t/fzYAAABjNhw2YwAAADMzMz4wHwAAPxkMJj8AOAwMBwwMOAAYGBgAGBgYAAcMDDgMDAcAbjsAAAAAAAAAAAAAAAAAAA=='), c => c.charCodeAt(0));
@@ -318,7 +318,7 @@ $('shelfput').onclick = async () => { if (waiting || track < 0) return; const t 
 const TITLES = 'acid90-studio-titles', mark32 = s => { let h = 0; for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) | 0; return h; }; let titles = {}; try { titles = JSON.parse(localStorage.getItem(TITLES)) || {}; } catch {}
 const entitle = (d, t) => { titles[mark32(d)] = t.slice(0, 40); try { localStorage.setItem(TITLES, JSON.stringify(titles)); } catch {} };
 const titled = n => { const d = songs(disk || base)['SONG' + n]; return d ? TRACKS.find(t => t.song == d)?.title || String(titles[mark32(d)] || '') : ''; };
-const choice = async n => { if (waiting) return; if (!running) { wanted = n; return say(`Song ${n} loads as soon as you start the machine.`); } if (unsaved() && !await ask(`What you changed since you loaded or saved a song will be gone.\nLoad Song ${n}?`)) return; load(n, null); };
+const choice = async n => { if (opening) { wanted = n; return say('Loading Song ' + n); } if (waiting) return; if (!running) { wanted = n; return say(`Song ${n} loads as soon as you start the machine.`); } if (unsaved() && !await ask(`What you changed since you loaded or saved a song will be gone.\nLoad Song ${n}?`)) return; load(n, null); };
 function slotlist() { const used = songs(disk || base); $('slotlist').replaceChildren(...[1, 2, 3, 4].map(n => { const has = used['SONG' + n]; return el('button', { textContent: `${n} ${titled(n) || (has ? 'Song ' + n : 'empty')}`, disabled: !has, aria: { pressed: running && n == song }, onclick: () => choice(n) }); })); }
 function slots() {
   const used = songs(disk); $('slots').replaceChildren(...[1, 2, 3, 4].map(n => el('button', { onclick: () => { to = n; slots(); }, aria: { pressed: n == to }, textContent: `${n} ${titled(n) || (used['SONG' + n] ? 'in use' : 'empty')}` })));
@@ -334,6 +334,10 @@ $('into').onclick = async () => {
   post({ disk: disk.slice() }); load(to);
 };
 // the machine loads it with its own keys, then plays the jam
+// at the start the first song is loaded, but does not play, so that the timeline has something to show. Another song chosen meanwhile comes right after it
+let opening = false; async function first() { const has = songs(disk), n = [1, 2, 3, 4].find(n => has['SONG' + n]); if (!n) return; opening = true; say('Loading Song ' + n); await new Promise(ok => setTimeout(ok, 300)); await load(n, null); if (wanted) say('Loading Song ' + wanted); await new Promise(ok => setTimeout(ok, 600)); opening = false;      // it draws the song first, and misses keys meanwhile
+  if (wanted) { const w = wanted; wanted = 0; return w == n ? 0 : load(w, null); }
+  if (!sounding && state < 3) say(PHONE.matches ? 'Press PLAY' : 'Press P for the jam of this song, or SPACE to play its patterns'); }
 let wanted = 0, reading = null; const tap = k => new Promise(ok => { press(k, false); setTimeout(() => { release(k, false); setTimeout(ok, 120); }, 90); });
 async function load(n, plays = result ? result.report.plays : true) { if (waiting) return; waiting = n; notes = false; newest = ''; say('Loading Song ' + n); let done; const loaded = new Promise(ok => done = ok); let seen = false; const end = setTimeout(done, 6000); reading = busy => { if (busy) seen = true; else if (seen) done(); };
   await tap('L'); await tap('' + n); await loaded; clearTimeout(end); reading = null; await new Promise(ok => setTimeout(ok, 250)); touched = false; if (plays == null) { waiting = 0; jamshow(); return say(`Song ${n} is loaded.`); } for (let i = 0; i < 8 && !(plays ? state > 2 : sounding); i++) { await tap(plays ? 'P' : 'SPACE'); await new Promise(ok => setTimeout(ok, 200)); } waiting = 0; jamshow(); say(plays ? `Song ${n} is playing its jam. ${PHONE.matches ? '' : 'P plays it from the top, SPACE stops.'}` : `Song ${n} is playing. 1 to 8 change the pattern.`); }
@@ -479,8 +483,8 @@ function moving() {
   filming = requestAnimationFrame(frame); }
 // ---- running it ----
 async function inSoundThread(wasm, d) {
-  const add = u => ctx.audioWorklet.addModule(u); if (!window.INLINE) await add('../play/mouse.js?v=12d');
-  if (window.INLINE) { const code = $('engine').textContent; await add(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).catch(() => add('data:text/javascript;charset=utf-8,' + encodeURIComponent(code))); } else await add('engine.js?v=12d');
+  const add = u => ctx.audioWorklet.addModule(u); if (!window.INLINE) await add('../play/mouse.js?v=12e');
+  if (window.INLINE) { const code = $('engine').textContent; await add(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).catch(() => add('data:text/javascript;charset=utf-8,' + encodeURIComponent(code))); } else await add('engine.js?v=12e');
   new WebAssembly.Module(wasm);                                          // refused here means refused there
   node = new AudioWorkletNode(ctx, 'acid90-studio', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm, disk: d, places: o.places } });
   node.port.onmessage = e => receive(e.data); node.onprocessorerror = () => say('The sound engine stopped. Reload the page to try again.'); post = m => node.port.postMessage(m);
@@ -493,7 +497,7 @@ async function inPage(wasm, d) {
 async function start() {
   if (!o) return; $('go').hidden = true; say('Loading'); let shot = null; const show1 = () => { draw(shot); shot = null; };
   receive = m => {
-    if (m.phase == 8) { running = true; $('set').classList.add('on'); look0 = 0; say(PHONE.matches ? 'Press PLAY' : 'Press SPACE, or click PLAY on the screen'); pads(); live('drums'); live('look'); live('waves'); if (old) slots(); shelf(); slotlist(); if (wanted) { const n = wanted; wanted = 0; setTimeout(() => load(n), 300); } jamshow(); }      // changes made while it was loading
+    if (m.phase == 8) { running = true; $('set').classList.add('on'); look0 = 0; say(PHONE.matches ? 'Press PLAY' : 'Press SPACE, or click PLAY on the screen'); pads(); live('drums'); live('look'); live('waves'); if (old) slots(); shelf(); slotlist(); if (wanted) { const n = wanted; wanted = 0; setTimeout(() => load(n), 300); } else first(); jamshow(); }      // changes made while it was loading
     if (m.io) { post({ drawn: 1 }); reading?.(m.io[0xA6] == 0x3E); if (!shot) requestAnimationFrame(show1); shot = m; shown = m.io; if (m.jam) { jamframe(m.jam); padframe(m.jam); } if (m.shapes && m.shapes.join() != shapes.join()) { shapes = m.shapes; waveuse(); } const i = (m.look - o.skins) / 25; if (running && i != look0) { look0 = i; if (i != now && LOOKS[i]) { now = i; paint(); } } }
     if (m.phase == 99) { running = false; jamshow(); say('The program stopped: ' + m.text); }
     if (m.disk) { disk = m.disk; songList(); touched = jamchanged = false; saved?.(); jamshow(); if (old) slots(); say(saveSongs() ? 'Song kept in this browser, and on your next DSK' : 'This browser would not keep the song. Save the DSK to keep it.'); } };
@@ -680,7 +684,7 @@ addEventListener('resize', () => jamshow()); document.fonts?.ready.then(() => ja
 // each key: what it is for the machine, and what is on the button when that is something else
 const GROUPS = [['Play', [['SPACE:Space', 'Play, stop'], ['<,>', 'Slower, faster'], ['B', 'Swing'], ['M', 'Mute'], ['C', 'Colours'], ['?', 'Help']]], ['Screens', [['G', 'Bass'], ['H', 'Acid'], ['J', 'Drums'], ['K', 'Mixer']]], ['Patterns', [['1,2,3,4,5,6,7,8', '', 1], ['CTRL:Shift', 'with a number: this track only', 1], ['F1,F2', 'Bank'], ['V', 'then a number: copy to it', 1]]], ['Notes', [['LEFT:Left,DOWN:Down,UP:Up,RIGHT:Right', 'Move', 1], ['ENTER:Enter', 'On, off'], ['O', 'Octave'], ['A', 'Accent'], ['S', 'Slide']]],
   ['Bass and acid sound', [['Z', 'Wave'], ['X', 'Range'], ['N', 'Wobble'], ['Q,W', 'Cutoff'], ['E,R', 'Reso'], ['T,Y', 'Env'], ['U,I', 'Decay'], ['D,F', 'Accent']]], ['Jams', [['P', 'Play the jam'], ['REC:Shift R', 'Record, end', 1]]], ['Songs', [['L', 'then 1 to 4: load', 1], ['SAVE:Shift S', 'then 1 to 4: save', 1]]], ['Take back, clear', [['UNDO:Shift Z', 'Undo, redo', 1], ['CLEAR:Shift C', 'then Enter: clear all. Twice: this bank', 1]]]];
-$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h3>${h}</h3><div class="ks">${l.map(([k, t, w]) => `<div${w ? ' class="wd"' : ''}>${k.split(',').map(x => x.split(':')).map(([x, f]) => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(f || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<em>${t}</em>` : ''}</div>`).join('')}</div></section>`).join('') + '<p>Shift here is CTRL on the CoCo.</p><section><h3>Mouse</h3><p>Click or drag anything on the screen. Hold a pattern number to change one track. The right button wipes notes. Click the name of a drum to mute its half.</p></section><p><a href="../play/">Simple player</a>, <a href="https://github.com/tee-noodle/acid-90">project page</a>. Studio 1.2d. MP3 files are made with <a href="https://lame.sourceforge.io">LAME</a> (<a href="https://www.npmjs.com/package/@breezystack/lamejs">lamejs</a>, <a href="https://github.com/tee-noodle/acid-90/blob/main/studio/lame-license.txt">LGPL</a>).</p>';
+$('keys').innerHTML = GROUPS.map(([h, l]) => `<section><h3>${h}</h3><div class="ks">${l.map(([k, t, w]) => `<div${w ? ' class="wd"' : ''}>${k.split(',').map(x => x.split(':')).map(([x, f]) => `<button class="k" data-k="${x.replace('<', '&lt;')}">${(f || x).replace('<', '&lt;')}</button>`).join('')}${t ? `<em>${t}</em>` : ''}</div>`).join('')}</div></section>`).join('') + '<p>Shift here is CTRL on the CoCo.</p><section><h3>Mouse</h3><p>Click or drag anything on the screen. Hold a pattern number to change one track. The right button wipes notes. Click the name of a drum to mute its half.</p></section><p><a href="../play/">Simple player</a>, <a href="https://github.com/tee-noodle/acid-90">project page</a>. Studio 1.2e. MP3 files are made with <a href="https://lame.sourceforge.io">LAME</a> (<a href="https://www.npmjs.com/package/@breezystack/lamejs">lamejs</a>, <a href="https://github.com/tee-noodle/acid-90/blob/main/studio/lame-license.txt">LGPL</a>).</p>';
 let one = false; const setOne = v => { one = v; document.querySelector('[data-k=CTRL]').classList.toggle('on', v); };
 for (const b of document.querySelectorAll('.k')) { let was = null; const k = b.dataset.k, on = () => { if (k == 'CTRL') return setOne(!one); was = k == 'SAVE' ? ['S', true] : k == 'REC' ? ['R', true] : k == 'UNDO' ? ['Z', true] : [k, one && /^[1-8SRCZ]$/.test(k)]; if (was[1]) setOne(false); press(...was); }, off = () => { if (was) release(...was); was = null; };
   b.onpointerdown = e => { if (!running) return; b.setPointerCapture(e.pointerId); on(); }; b.onpointerup = b.onpointercancel = off; b.oncontextmenu = e => e.preventDefault();
