@@ -45,7 +45,7 @@ button:active,.btn:active{border-color:var(--dim) #fff #fff var(--dim)}button[ar
 #steps i{height:16px;background:var(--dim)}#steps i.on{background:var(--k)}#steps i.now{background:#fff}
 section.w{padding-top:72px}h2{font-size:32px;line-height:36px;text-transform:uppercase;margin-bottom:16px}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:40px;align-items:center}.two.r{grid-template-columns:2fr 3fr}
-.film{display:block;position:relative;border:4px solid var(--dim)}.film:hover{border-color:var(--acid)}.film span{position:absolute;left:0;top:0;background:#000;color:#fff;padding:6px 14px 9px}
+.fac{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;align-items:start;margin-bottom:24px}.fac p{margin-bottom:20px}.film{display:block;position:relative;border:4px solid var(--dim)}.film:hover{border-color:var(--acid)}.film span{position:absolute;left:0;top:0;background:#000;color:#fff;padding:6px 14px 9px}
 .list li{padding:0 0 14px 28px;position:relative}.list li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;background:var(--k)}
 .robot{height:0;padding-bottom:46.875%;overflow:hidden;position:relative}.robot img{position:absolute;left:0;top:0;width:100%;animation:punch 4.138s steps(1) infinite}
 @keyframes punch{50%{transform:translateY(-50%)}}
@@ -57,7 +57,7 @@ dialog h2{background:#000;color:#fff;margin:0;padding:12px 20px 14px;font-size:2
 .till dl{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin-bottom:14px}.till dd{text-align:right}
 .total{background:#000;color:var(--go);padding:12px 16px 14px;margin-bottom:14px;font-size:24px;line-height:30px}.total b{display:block;font-weight:400;font-size:40px;line-height:44px}
 .till p{margin-bottom:14px}.till .btn,.till button{width:100%;margin-top:8px}kbd{font:inherit;background:#000;color:var(--go);padding:2px 8px 4px}
-@media(max-width:999px){.shop,.two,.two.r{grid-template-columns:1fr;gap:24px}.shop{grid-template-areas:"l" "c" "d"}.cart img{width:min(260px,56vw);margin:0 auto 12px}.two.r>:first-child{order:2}}
+@media(max-width:999px){.fac{grid-template-columns:1fr}.shop,.two,.two.r{grid-template-columns:1fr;gap:24px}.shop{grid-template-areas:"l" "c" "d"}.cart img{width:min(260px,56vw);margin:0 auto 12px}.two.r>:first-child{order:2}}
 @media(max-width:599px){.w{padding:0 16px}header.w{padding-top:12px;padding-bottom:12px}.nc{width:240px}nav{margin:0;gap:24px}.three{grid-template-columns:1fr}.deal{padding:16px}.deal h1{font-size:24px;line-height:28px}.price b{font-size:48px;line-height:48px}.price s{font-size:16px}.opt{grid-template-columns:1fr}.fat{font-size:24px;line-height:28px}h2{font-size:24px;line-height:28px}section.w{padding-top:56px}#steps{gap:2px}#steps i{height:12px}.spec{grid-template-columns:1fr;gap:0}.spec dd{margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.robot img{animation:none}}
 </style></head><body>
@@ -88,6 +88,12 @@ dialog h2{background:#000;color:#fff;margin:0;padding:12px 20px 14px;font-size:2
 <li style="--k:var(--go)">32 patterns, switched live. Record a jam and it remembers your hands on the knobs.</li>
 <li style="--k:var(--acid)">Four songs on the disk. Two are already there.</li></ul></div>
 <img class="pix" src="home/screen.png" width="320" height="192" alt="The Acid-90 screen: knobs on the left, a grid of notes on the right"></section>
+
+<section class="w"><h2>Or don't buy it. Make your own.</h2>
+<div class="fac"><div><p>Our business plan has one small problem: we also give away the factory. Acid-90 Studio runs in your browser, on a computer or a phone, and presses a disk with your name on it. Also $0.00.</p>
+<a class="btn fat studio" href="studio/">Open the factory<small>Nothing to install</small></a></div>
+<ul class="list"><li style="--k:var(--drum)">Drop in your own drum samples.</li><li style="--k:var(--go)">Pick the colours, bend the waves.</li><li style="--k:var(--acid)">Build a jam on a timeline and draw the knob moves.</li><li style="--k:var(--bass)">Bring in your old ReBirth songs.</li><li style="--k:var(--pink)">Save a disk for your CoCo, or an MP3.</li></ul></div>
+<a class="film" href="studio/"><img src="home/studio.webp" width="1920" height="940" loading="lazy" alt="Acid-90 Studio: the machine, drums, colours, waves and a jam timeline on one screen"></a></section>
 
 <section class="w two"><div class="robot"><img class="pix" src="home/robot.png" width="320" height="300" alt="Golgotrak, a grinning giant robot with a smiley on its helmet"></div>
 <div><h2>Now with 100% more giant killer robots</h2><p>Golgotrak punches to the beat while your songs play. Pick the Giant robots edition above, or make a player disk with your own songs in the <a href="studio/">Studio</a>.</p></div></section>
